@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#222}
 header{background:#123d32;color:white;padding:20px;text-align:center}
-.container{max-width:1100px;margin:25px auto;padding:15px}
+.container{max-width:1200px;margin:25px auto;padding:15px}
 .box,.stat{background:white;padding:18px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #ddd}
 input,button,select{padding:12px;border-radius:6px;border:1px solid #ccc;margin:5px 0;font-size:14px}
 input{width:100%}
@@ -20,20 +20,28 @@ button{background:#146c43;color:white;border:0;cursor:pointer}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat{text-align:center}
 .stat h2{color:#146c43}
+.table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:850px}
 th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
 th{background:#123d32;color:white}
-.table-wrap{overflow-x:auto}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:20px}
-.modal-content{background:white;max-width:650px;margin:30px auto;padding:22px;border-radius:10px}
-.detail{padding:10px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:15px}
+.modal-content{background:white;max-width:750px;margin:20px auto;padding:22px;border-radius:10px}
+.section{margin-top:20px;border:1px solid #ddd;border-radius:8px;overflow:hidden}
+.section h3{background:#123d32;color:white;padding:12px;margin:0}
+.detail{padding:11px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.detail strong{display:block;color:#555;font-size:13px;margin-bottom:5px}
+.detail span{font-size:15px}
 .close{float:right}
 #dashboard{display:none}
-@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.modal-content{padding:14px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
 <h2>AYOOLA INSTITUTE</h2>
 <p>Building Skills, Shaping Future</p>
@@ -41,6 +49,7 @@ th{background:#123d32;color:white}
 </header>
 
 <div class="container">
+
 <div class="box" id="loginBox">
 <h3>Administrator Login</h3>
 <input type="email" id="email" placeholder="Admin Email">
@@ -50,6 +59,7 @@ th{background:#123d32;color:white}
 </div>
 
 <div id="dashboard">
+
 <div class="box">
 <button onclick="loadApplications()">Refresh Applications</button>
 <button class="logout" onclick="logout()">Logout</button>
@@ -65,6 +75,7 @@ th{background:#123d32;color:white}
 <div class="box">
 <h3>Student Applications</h3>
 <input id="search" placeholder="Search by name or reference number" oninput="displayApplications()">
+
 <div class="table-wrap">
 <table>
 <thead>
@@ -83,6 +94,7 @@ th{background:#123d32;color:white}
 </table>
 </div>
 </div>
+
 </div>
 </div>
 
@@ -106,9 +118,11 @@ async function login(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const message=document.getElementById("loginMessage");
+
 message.textContent="Logging in...";
 
 const {data,error}=await db.auth.signInWithPassword({email,password});
+
 if(error){message.textContent=error.message;return;}
 
 if(data.user.id!==ADMIN_UID){
@@ -132,16 +146,17 @@ const {data,error}=await db.from("student_applications")
 .select("*").order("created_at",{ascending:false});
 
 if(error){alert(error.message);return;}
+
 applications=data||[];
 updateStatistics();
 displayApplications();
 }
 
 function updateStatistics(){
-total.textContent=applications.length;
-pending.textContent=applications.filter(a=>a.status==="Pending").length;
-approved.textContent=applications.filter(a=>a.status==="Approved").length;
-rejected.textContent=applications.filter(a=>a.status==="Rejected").length;
+document.getElementById("total").textContent=applications.length;
+document.getElementById("pending").textContent=applications.filter(a=>(a.status||"Pending")==="Pending").length;
+document.getElementById("approved").textContent=applications.filter(a=>a.status==="Approved").length;
+document.getElementById("rejected").textContent=applications.filter(a=>a.status==="Rejected").length;
 }
 
 function displayApplications(){
@@ -198,44 +213,146 @@ tbody.appendChild(tr);
 
 async function updateStatus(reference,status){
 const {error}=await db.from("student_applications")
-.update({status:status}).eq("reference_number",reference);
+.update({status:status})
+.eq("reference_number",reference);
 
-if(error){alert(error.message);return;}
+if(error){alert("Update failed: "+error.message);return;}
+
 alert("Application status updated successfully!");
 loadApplications();
+}
+
+function parseExtra(value){
+if(!value)return {};
+if(typeof value==="object")return value;
+
+try{
+const parsed=JSON.parse(value);
+return typeof parsed==="object"&&parsed!==null?parsed:{};
+}catch(e){
+return {additional_request:value};
+}
 }
 
 function viewDetails(reference){
 const app=applications.find(a=>a.reference_number===reference);
 if(!app)return;
 
+const extra=parseExtra(app.additional_information);
 const content=document.getElementById("detailsContent");
 content.innerHTML="";
 
-const labels={
-reference_number:"Reference Number",
-full_name:"Full Name",
-phone:"Phone Number",
-email:"Email Address",
-residential_address:"Residential Address",
-intended_programme:"Intended Programme",
-institution_of_choice:"Institution of Choice",
-service_required:"Service Required",
-additional_information:"Additional Information",
-status:"Application Status"
-};
+function getValue(keys){
+for(const key of keys){
+const value=app[key]!==undefined&&app[key]!==null&&app[key]!==""?app[key]:extra[key];
+if(value!==undefined&&value!==null&&value!==""){
+return String(value);
+}
+}
+return "Not provided";
+}
 
-Object.keys(app).forEach(key=>{
+function addSection(title,fields){
+const section=document.createElement("div");
+section.className="section";
+
+const heading=document.createElement("h3");
+heading.textContent=title;
+section.appendChild(heading);
+
+fields.forEach(field=>{
 const row=document.createElement("div");
 row.className="detail";
+
 const label=document.createElement("strong");
-label.textContent=(labels[key]||key.replace(/_/g," "))+": ";
+label.textContent=field.label;
+
 const value=document.createElement("span");
-value.textContent=app[key]===null||app[key]===""?"Not provided":String(app[key]);
+value.textContent=field.keys[0]==="status"
+?(app.status||"Pending")
+:getValue(field.keys);
+
 row.appendChild(label);
 row.appendChild(value);
-content.appendChild(row);
+section.appendChild(row);
 });
+
+content.appendChild(section);
+}
+
+addSection("Personal Information",[
+{label:"Reference Number",keys:["reference_number"]},
+{label:"Full Name",keys:["full_name"]},
+{label:"Surname",keys:["surname"]},
+{label:"First Name",keys:["first_name"]},
+{label:"Other Names",keys:["other_names"]},
+{label:"Date of Birth",keys:["date_of_birth"]},
+{label:"Gender",keys:["gender"]},
+{label:"Marital Status",keys:["marital_status"]},
+{label:"Nationality",keys:["nationality"]},
+{label:"Phone Number",keys:["phone"]},
+{label:"Email Address",keys:["email"]},
+{label:"Residential Address",keys:["residential_address"]},
+{label:"State",keys:["state","state_of_origin"]},
+{label:"Local Government",keys:["local_government"]}
+]);
+
+addSection("Educational Background",[
+{label:"Previous School",keys:["previous_school"]},
+{label:"Highest Qualification",keys:["highest_qualification"]},
+{label:"Previous Institution",keys:["previous_institution"]},
+{label:"Previous Course",keys:["previous_course"]},
+{label:"Graduation Year",keys:["graduation_year"]},
+{label:"NYSC Status",keys:["nysc_status"]}
+]);
+
+addSection("Admission Details",[
+{label:"Application Type",keys:["application_type"]},
+{label:"Intended Programme",keys:["intended_programme"]},
+{label:"Institution of Choice",keys:["institution_of_choice"]},
+{label:"Admission Level",keys:["admission_level"]},
+{label:"Faculty",keys:["faculty"]},
+{label:"Department",keys:["department"]},
+{label:"Entry Level",keys:["entry_level"]},
+{label:"Admission Session",keys:["admission_session"]},
+{label:"Study Centre State",keys:["study_centre_state"]},
+{label:"Study Centre Name",keys:["study_centre_name"]}
+]);
+
+addSection("O'Level Information",[
+{label:"Examination Type",keys:["olevel_exam_type"]},
+{label:"Examination Year",keys:["olevel_exam_year"]},
+{label:"Examination Number",keys:["olevel_exam_number"]},
+{label:"O'Level Results",keys:["olevel_results"]}
+]);
+
+addSection("Next of Kin",[
+{label:"Name",keys:["next_of_kin_name"]},
+{label:"Relationship",keys:["next_of_kin_relationship"]},
+{label:"Phone",keys:["next_of_kin_phone"]},
+{label:"Address",keys:["next_of_kin_address"]}
+]);
+
+addSection("Referee Information",[
+{label:"Referee Name",keys:["referee_name"]},
+{label:"Occupation",keys:["referee_occupation"]},
+{label:"Phone",keys:["referee_phone"]},
+{label:"Email",keys:["referee_email"]}
+]);
+
+addSection("Payment Information",[
+{label:"Payment Method",keys:["payment_method"]},
+{label:"Payment Status",keys:["payment_status"]}
+]);
+
+addSection("Application Status",[
+{label:"Current Application Status",keys:["status"]},
+{label:"Service Required",keys:["service_required"]},
+{label:"Additional Request",keys:["additional_request"]},
+{label:"Declaration Name",keys:["declaration_name"]},
+{label:"Declaration Date",keys:["declaration_date"]},
+{label:"Date Submitted",keys:["created_at"]}
+]);
 
 document.getElementById("detailsModal").style.display="block";
 }
@@ -252,5 +369,6 @@ loadApplications();
 }
 });
 </script>
+
 </body>
 </html>
