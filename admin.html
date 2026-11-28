@@ -28,3 +28,264 @@ th{background:#123d32;color:white}
 .table-wrap{overflow-x:auto}
 .view{background:#145da0}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:20px}
+.modal-content{background:white;max-width:650px;margin:30px auto;padding:22px;border-radius:10px}
+.detail{padding:10px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.close{float:right;background:#b42318}
+#dashboard{display:none}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>AYOOLA INSTITUTE</h2>
+<p>Building Skills, Shaping Future</p>
+<h3>Student Applications Admin Dashboard</h3>
+</header>
+
+<div class="container">
+
+<div class="box" id="loginBox">
+<h3>Administrator Login</h3>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard">
+
+<div class="box">
+<button onclick="loadApplications()">Refresh Applications</button>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<div class="stats">
+<div class="stat">Total Applications<h2 id="total">0</h2></div>
+<div class="stat">Pending<h2 id="pending">0</h2></div>
+<div class="stat">Approved<h2 id="approved">0</h2></div>
+<div class="stat">Rejected<h2 id="rejected">0</h2></div>
+</div>
+
+<div class="box">
+<h3>Student Applications</h3>
+<input id="search" placeholder="Search by name or reference number" oninput="displayApplications()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Full Name</th>
+<th>Phone</th>
+<th>Email</th>
+<th>Programme</th>
+<th>Service</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="applicationList"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="modal" id="detailsModal">
+<div class="modal-content">
+<button class="close" onclick="closeDetails()">Close</button>
+<h2>Student Application Details</h2>
+<div id="detailsContent"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://tieslvidbdglynsyiadj.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
+
+const ADMIN_UID = "6ec4816e-bacb-4bf9-9f79-ad1251ff6e00";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let applications = [];
+
+async function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const message=document.getElementById("loginMessage");
+
+message.textContent="Logging in...";
+
+const {data,error}=await db.auth.signInWithPassword({email,password});
+
+if(error){
+message.textContent=error.message;
+return;
+}
+
+if(data.user.id!==ADMIN_UID){
+await db.auth.signOut();
+message.textContent="Access denied.";
+return;
+}
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+
+loadApplications();
+}
+
+async function logout(){
+await db.auth.signOut();
+location.reload();
+}
+
+async function loadApplications(){
+const {data,error}=await db
+.from("student_applications")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+alert("Unable to load applications: "+error.message);
+return;
+}
+
+applications=data||[];
+updateStatistics();
+displayApplications();
+}
+
+function updateStatistics(){
+document.getElementById("total").textContent=applications.length;
+document.getElementById("pending").textContent=applications.filter(a=>a.status==="Pending").length;
+document.getElementById("approved").textContent=applications.filter(a=>a.status==="Approved").length;
+document.getElementById("rejected").textContent=applications.filter(a=>a.status==="Rejected").length;
+}
+
+function displayApplications(){
+const search=document.getElementById("search").value.toLowerCase();
+
+const filtered=applications.filter(a=>
+String(a.full_name||"").toLowerCase().includes(search)||
+String(a.reference_number||"").toLowerCase().includes(search)
+);
+
+const tbody=document.getElementById("applicationList");
+tbody.innerHTML="";
+
+filtered.forEach(a=>{
+const tr=document.createElement("tr");
+
+function cell(value){
+const td=document.createElement("td");
+td.textContent=value||"-";
+return td;
+}
+
+tr.appendChild(cell(a.reference_number));
+tr.appendChild(cell(a.full_name));
+tr.appendChild(cell(a.phone));
+tr.appendChild(cell(a.email));
+tr.appendChild(cell(a.intended_programme));
+tr.appendChild(cell(a.service_required));
+
+const statusCell=document.createElement("td");
+const select=document.createElement("select");
+
+["Pending","Approved","Rejected"].forEach(status=>{
+const option=document.createElement("option");
+option.value=status;
+option.textContent=status;
+if((a.status||"Pending")===status)option.selected=true;
+select.appendChild(option);
+});
+
+select.addEventListener("change",()=>updateStatus(a.reference_number,select.value));
+statusCell.appendChild(select);
+tr.appendChild(statusCell);
+
+const actionCell=document.createElement("td");
+const viewButton=document.createElement("button");
+viewButton.textContent="View Details";
+viewButton.className="view";
+viewButton.onclick=()=>viewDetails(a.reference_number);
+actionCell.appendChild(viewButton);
+tr.appendChild(actionCell);
+
+tbody.appendChild(tr);
+});
+}
+
+async function updateStatus(reference,status){
+const {error}=await db
+.from("student_applications")
+.update({status:status})
+.eq("reference_number",reference);
+
+if(error){
+alert("Update failed: "+error.message);
+return;
+}
+
+alert("Application status updated successfully!");
+loadApplications();
+}
+
+function viewDetails(reference){
+const app=applications.find(a=>a.reference_number===reference);
+if(!app)return;
+
+const content=document.getElementById("detailsContent");
+content.innerHTML="";
+
+const labels={
+reference_number:"Reference Number",
+full_name:"Full Name",
+phone:"Phone Number",
+email:"Email Address",
+residential_address:"Residential Address",
+intended_programme:"Intended Programme",
+institution_of_choice:"Institution of Choice",
+service_required:"Service Required",
+additional_information:"Additional Information",
+status:"Application Status"
+};
+
+Object.keys(app).forEach(key=>{
+const row=document.createElement("div");
+row.className="detail";
+
+const label=document.createElement("strong");
+label.textContent=(labels[key]||key.replace(/_/g," ")) + ": ";
+
+const value=document.createElement("span");
+value.textContent=app[key]===null||app[key]===""?"Not provided":String(app[key]);
+
+row.appendChild(label);
+row.appendChild(value);
+content.appendChild(row);
+});
+
+document.getElementById("detailsModal").style.display="block";
+}
+
+function closeDetails(){
+document.getElementById("detailsModal").style.display="none";
+}
+
+db.auth.getSession().then(({data})=>{
+if(data.session&&data.session.user.id===ADMIN_UID){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+loadApplications();
+}
+});
+</script>
+
+</body>
+</html>
