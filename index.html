@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AYOOLA Institute — educational registration support, academic guidance and student services in Ogun State, Nigeria.">
+<title>AYOOLA Institute | Learn, Register, Succeed</title>
+<style>
+:root{--blue:#102c66;--blue2:#17458f;--gold:#d9a928;--ink:#17233b;--muted:#64718a;--pale:#f3f6fc;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:5rem}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.6}
+header{background:var(--blue);color:white;position:sticky;top:0;z-index:10;box-shadow:0 3px 14px #071a3c30}
+.nav{max-width:1120px;margin:auto;padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:1.15rem;line-height:1.2}
+.brand-logo{display:block;flex:none;box-sizing:content-box;width:78px;height:auto;padding:2px;border-radius:5px;background:var(--white)}
+.brand-name{overflow-wrap:normal}.brand-name span{color:var(--gold)}
+.menu-toggle{display:none}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:.92rem}nav a:hover{color:var(--gold)}
+.hero{background:linear-gradient(120deg,#102c66ee,#17458fe8),linear-gradient(45deg,#102c66,#17458f);color:white;padding:86px 22px}
+.hero-inner{max-width:1120px;margin:auto;display:grid;grid-template-columns:1.35fr .65fr;gap:40px;align-items:center}
+.kicker{color:#f4d77e;text-transform:uppercase;letter-spacing:2px;font-size:.8rem;font-weight:bold}
+h1{font-size:clamp(2.3rem,5vw,4rem);line-height:1.08;margin:12px 0 18px}
+.hero p{font-size:1.1rem;max-width:650px;color:#e8eefb}
+.hero-card{background:white;color:var(--blue);padding:28px;border-radius:18px;box-shadow:0 15px 40px #071a3c55}
+.hero-card strong{font-size:1.3rem;display:block}.hero-card p{color:var(--muted);font-size:.95rem}
+.btn{display:inline-block;background:var(--gold);color:#14254b;text-decoration:none;font-weight:700;padding:12px 19px;border-radius:8px;border:0;cursor:pointer}
+.btn.secondary{background:white;color:var(--blue);margin-left:8px}
+section{padding:68px 22px}.wrap{max-width:1120px;margin:auto}.section-head{text-align:center;max-width:720px;margin:0 auto 34px}
+.section-head h2{color:var(--blue);font-size:2rem;margin:0 0 8px}.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:white;border:1px solid #e5eaf3;border-radius:14px;padding:23px;box-shadow:0 6px 20px #102c660b}
+.card h3{color:var(--blue);margin:8px 0}.icon{width:42px;height:42px;border-radius:12px;background:#fff4d6;color:#805d00;display:grid;place-items:center;font-size:1.3rem}
+.tint{background:var(--pale)}.about{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.about-box{background:var(--blue);color:white;border-radius:18px;padding:30px}.about-box h3{color:#f4d77e}
+ul.clean{padding-left:20px}li{margin:8px 0}
+.formbox{max-width:780px;margin:auto;background:white;border:1px solid #e3e9f3;border-radius:16px;padding:28px;box-shadow:0 10px 28px #102c660d}
+form{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{font-size:.9rem;font-weight:700;color:var(--blue)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfd8e8;border-radius:8px;margin-top:5px;font:inherit}
+textarea{min-height:100px;resize:vertical}.full{grid-column:1/-1}.note{font-size:.85rem;color:var(--muted)}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.contact-item{padding:20px;border-radius:12px;background:#f3f6fc}
+footer{background:#0b204c;color:#dce5f7;padding:28px 22px;text-align:center}footer strong{color:#f4d77e}
+@media(max-width:760px), (max-width:960px) and (max-height:500px) and (hover:none) and (pointer:coarse){
+body{font-size:1rem;overflow-wrap:anywhere}
+.kicker,.hero-card p,label,.note,footer small{font-size:1rem}
+.nav{padding:8px 20px;gap:8px 12px;flex-wrap:wrap}
+.brand{flex:1 1 0;gap:9px;font-size:clamp(.875rem,4vw,1.15rem)}
+.brand-logo{width:57px}
+.menu-toggle:not([hidden]){display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #ffffff70;border-radius:8px;background:transparent;color:white;font:inherit;font-weight:700;cursor:pointer}
+.menu-toggle[aria-expanded="true"]{background:var(--blue2)}
+.menu-toggle[aria-expanded="false"]:not([hidden])+nav{display:none}
+.nav nav{flex:0 0 100%;flex-direction:column;flex-wrap:nowrap;gap:0;padding:4px 0 8px;border-top:1px solid #ffffff40;max-height:calc(100dvh - 5rem);overflow-y:auto}
+.nav a{display:flex;align-items:center;padding:8px 12px;border-radius:6px;font-size:1rem}
+.nav a:focus-visible,.menu-toggle:focus-visible{outline:2px solid #f4d77e;outline-offset:-2px}
+section,.hero{padding:48px 20px}
+.hero-inner,.about,.grid,.contact-grid,form{grid-template-columns:minmax(0,1fr)}
+.hero-card,.about-box,.card,.formbox{padding:20px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-actions .btn{flex:1 1 auto}
+.btn.secondary{margin-left:0}
+.btn,.contact-item a{display:inline-flex;align-items:center;justify-content:center;max-width:100%}
+.btn{text-align:center}
+.menu-toggle,.nav a,.btn,.contact-item a,input,select,textarea{min-width:44px;min-height:44px}
+input,select,textarea,button.btn{font-size:1rem}
+input,select,textarea{max-width:100%}
+button.btn{width:100%;font-family:inherit;line-height:inherit}
+.full{grid-column:auto}
+img,video,iframe,embed,object{max-width:100%}
+img,video{height:auto}
+}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">
+<img class="brand-logo" src="assets/ayoola-institute-crest.webp" width="246" height="164" alt="">
+<div class="brand-name">AYOOLA <span>INSTITUTE</span></div>
+</div>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" hidden>Menu</button>
+<nav id="primary-nav" aria-label="Primary"><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#registration">Registration</a><a href="#contact">Contact</a></nav></div></header>
+<main>
+<section class="hero" id="home"><div class="hero-inner"><div>
+<div class="kicker">Education • Guidance • Opportunity</div>
+<h1>Learn. Register.<br><span style="color:#f4d77e">Succeed.</span></h1>
+<p>Welcome to AYOOLA Institute — your support centre for educational registrations, academic documentation and student guidance.</p>
+<div class="hero-actions"><a class="btn" href="#registration">Start Registration</a><a class="btn secondary" href="https://wa.me/2348077685087" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+</div><div class="hero-card"><strong>Your educational journey matters.</strong><p>Get clear guidance and convenient access to the services you need, with support from our team.</p><hr style="border:0;border-top:1px solid #e6ebf4"><b>Our commitment</b><p>Reliable information • Student-focused support • Convenient enquiries</p></div></div></section>
+
+<section id="about"><div class="wrap about"><div><div class="kicker" style="color:#a77b08">Who we are</div><h2 style="color:var(--blue);font-size:2rem">About AYOOLA Institute</h2><p>AYOOLA Institute is an educational support and services centre dedicated to helping students access registration guidance and academic support services.</p><p>We aim to make educational processes easier to understand and more convenient through responsive communication and student-centred assistance.</p></div>
+<div class="about-box"><h3>Our purpose</h3><p>To support learners with accessible educational information, registration assistance and academic services.</p><h3>Our vision</h3><p>To become a trusted point of support for students pursuing educational opportunities and academic progress.</p></div></div></section>
+
+<section class="tint" id="services"><div class="wrap"><div class="section-head"><h2>Our Services</h2><p>Explore the educational services available through AYOOLA Institute.</p></div>
+<div class="grid">
+<div class="card"><div class="icon">🎓</div><h3>NOUN Admission Support</h3><p>Guidance and assistance for prospective students completing their National Open University of Nigeria application process.</p></div>
+<div class="card"><div class="icon">📝</div><h3>Examination Registration</h3><p>WAEC, JAMB and NECO registration information and support.</p></div>
+<div class="card"><div class="icon">📚</div><h3>Project Writing Support</h3><p>Academic guidance, formatting and support with student project documentation.</p></div>
+<div class="card"><div class="icon">🏭</div><h3>SIWES Reports</h3><p>Support with structuring, preparing and formatting SIWES reports based on students’ actual training experience.</p></div>
+<div class="card"><div class="icon">📖</div><h3>Seminar Writing</h3><p>Guidance with seminar structure, literature review, references and document preparation.</p></div>
+<div class="card"><div class="icon">🤝</div><h3>Student Guidance</h3><p>Enquiries and guidance to help students understand available services and next steps.</p></div>
+</div></div></section>
+
+<section id="registration"><div class="wrap"><div class="section-head"><h2>Student Enquiry & Registration</h2><p>Complete the form below to send an enquiry to AYOOLA Institute.</p></div>
+<div class="formbox"><form id="studentForm">
+<div><label>Full Name<input name="name" required placeholder="Enter your full name"></label></div>
+<div><label>Phone Number<input name="phone" required type="tel" placeholder="e.g. 08012345678"></label></div>
+<div><label>Email Address<input name="email" type="email" placeholder="Enter your email"></label></div>
+<div><label>Service Required<select name="service" required><option value="">Select a service</option><option>NOUN Admission Support</option><option>WAEC Registration</option><option>JAMB Registration</option><option>NECO Registration</option><option>SIWES Report</option><option>Project Writing Support</option><option>Seminar Writing</option><option>Other Enquiry</option></select></label></div>
+<div class="full"><label>Message / Additional Information<textarea name="message" placeholder="Tell us what assistance you need"></textarea></label></div>
+<div class="full"><button class="btn" type="submit">Send Enquiry on WhatsApp</button><p class="note">Your details will be placed in a WhatsApp message for you to review and send. This form does not submit automatically or store student records on this website.</p></div>
+</form></div></div></section>
+
+<section class="tint" id="contact"><div class="wrap"><div class="section-head"><h2>Reach Out to Us</h2><p>Contact AYOOLA Institute for enquiries and service information.</p></div>
+<div class="contact-grid">
+<div class="contact-item"><b>WhatsApp / Phone</b><p><a href="https://wa.me/2348077685087">0807 768 5087</a></p></div>
+<div class="contact-item"><b>Email</b><p><a href="mailto:preceptdivine@gmail.com">preceptdivine@gmail.com</a></p></div>
+<div class="contact-item"><b>Office Locations</b><p>54 Daleko Street, off Sifor Bus Stop, Ota, Ogun State.</p><p>Along Atan Bus Stop, Atan, Ota, Ogun State.</p></div>
+</div><p style="text-align:center;margin-top:25px"><a class="btn" href="https://wa.me/2348077685087" target="_blank" rel="noopener">Message Us on WhatsApp</a></p></div></section>
+</main>
+<footer><strong>AYOOLA Institute</strong><br>Supporting educational journeys and student success.<br><small>© <span id="year"></span> AYOOLA Institute. All rights reserved.</small></footer>
+<script>
+const menuToggle=document.querySelector('.menu-toggle');
+const primaryNav=document.getElementById('primary-nav');
+const setMenuOpen=open=>menuToggle.setAttribute('aria-expanded',String(open));
+menuToggle.addEventListener('click',()=>setMenuOpen(menuToggle.getAttribute('aria-expanded')!=='true'));
+primaryNav.addEventListener('click',event=>{
+ if(event.target.closest('a'))setMenuOpen(false);
+});
+document.querySelector('header').addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true'&&menuToggle.getClientRects().length){
+  setMenuOpen(false);
+  menuToggle.focus();
+ }
+});
+menuToggle.hidden=false;
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('studentForm').addEventListener('submit',function(e){
+ e.preventDefault();const d=new FormData(this);
+ const msg=`AYOOLA INSTITUTE — STUDENT ENQUIRY%0AFull Name: ${encodeURIComponent(d.get('name'))}%0APhone: ${encodeURIComponent(d.get('phone'))}%0AEmail: ${encodeURIComponent(d.get('email')||'Not provided')}%0AService: ${encodeURIComponent(d.get('service'))}%0AMessage: ${encodeURIComponent(d.get('message')||'None')}`;
+ window.open('https://wa.me/2348077685087?text='+msg,'_blank');
+});
+</script>
+</body></html>
