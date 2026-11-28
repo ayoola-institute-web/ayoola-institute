@@ -3,24 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AYOOLA Institute | Admin Dashboard</title>
+<title>AYOOLA Institute Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{font-family:Arial,sans-serif;background:#f2f4f8;margin:0;color:#222}
+body{font-family:Arial;background:#f2f4f8;margin:0;color:#222}
 header{background:#123b65;color:white;padding:20px;text-align:center}
-main{max-width:1000px;margin:25px auto;padding:15px}
+main{max-width:1100px;margin:25px auto;padding:15px}
 .box{background:white;padding:22px;border-radius:10px;margin-bottom:20px}
-input{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:5px}
-button{padding:12px 18px;background:#123b65;color:white;border:0;border-radius:5px;margin:5px;cursor:pointer}
+input{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
+button,select{padding:10px;border-radius:5px;cursor:pointer}
+button{background:#123b65;color:white;border:0;margin:5px}
 #logout{background:#b42318}
-table{width:100%;border-collapse:collapse;background:white}
+table{width:100%;border-collapse:collapse}
 th,td{padding:10px;border:1px solid #ddd;text-align:left}
 th{background:#123b65;color:white}
 .tablewrap{overflow-x:auto}
 #dashboard{display:none}
-#message{color:#b42318}
+#message{color:red}
+.status{min-width:110px}
+#notice{font-weight:bold}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -30,6 +35,7 @@ th{background:#123b65;color:white}
 </header>
 
 <main>
+
 <section id="login" class="box">
 <h2>Administrator Login</h2>
 <input id="email" type="email" placeholder="Administrator email">
@@ -40,11 +46,18 @@ th{background:#123b65;color:white}
 
 <section id="dashboard">
 <div class="box">
+
 <h2>Student Applications</h2>
+
 <button onclick="loadApplications()">Refresh Applications</button>
 <button id="logout" onclick="logout()">Logout</button>
-<input id="search" placeholder="Search name or reference number" oninput="displayApplications()">
-<p id="count">Loading...</p>
+
+<input id="search" placeholder="Search by name or reference number"
+oninput="displayApplications()">
+
+<p id="count"></p>
+<p id="notice"></p>
+
 <div class="tablewrap">
 <table>
 <thead>
@@ -55,121 +68,198 @@ th{background:#123b65;color:white}
 <th>Email</th>
 <th>Programme</th>
 <th>Service</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody id="applications"></tbody>
 </table>
 </div>
+
 </div>
 </section>
+
 </main>
 
 <script>
-const SUPABASE_URL = "https://tieslvidbdglynsyiadj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+"https://tieslvidbdglynsyiadj.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
+
+const ADMIN_ID =
+"6ec4816e-bacb-4bf9-9f79-ad1251ff6e00";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
 let records = [];
 
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
 
-  message.textContent = "Signing in...";
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
 
-  const {error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+document.getElementById("message").textContent =
+"Signing in...";
 
-  if(error){
-    message.textContent = error.message;
-    return;
-  }
+const {error} = await db.auth.signInWithPassword({
+email,
+password
+});
 
-  await checkAdmin();
+if(error){
+document.getElementById("message").textContent = error.message;
+return;
+}
+
+await checkAdmin();
 }
 
 async function checkAdmin(){
-  const {data:{user}} = await db.auth.getUser();
 
-  if(!user || user.id !== "6ec4816e-bacb-4bf9-9f79-ad1251ff6e00"){
-    await db.auth.signOut();
-    document.getElementById("message").textContent =
-      "Access denied. Administrator account only.";
-    return;
-  }
+const {data:{user}} = await db.auth.getUser();
 
-  document.getElementById("login").style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
-  await loadApplications();
+if(!user || user.id !== ADMIN_ID){
+
+await db.auth.signOut();
+
+document.getElementById("message").textContent =
+"Access denied. Administrator account only.";
+
+return;
+}
+
+document.getElementById("login").style.display = "none";
+document.getElementById("dashboard").style.display = "block";
+
+await loadApplications();
 }
 
 async function loadApplications(){
-  document.getElementById("count").textContent = "Loading applications...";
 
-  const {data,error} = await db
-    .from("student_applications")
-    .select("reference_number,full_name,phone,email,intended_programme,service_required")
-    .order("reference_number",{ascending:false});
+document.getElementById("count").textContent =
+"Loading applications...";
 
-  if(error){
-    document.getElementById("count").textContent = error.message;
-    return;
-  }
+const {data,error} = await db
+.from("student_applications")
+.select("reference_number,full_name,phone,email,intended_programme,service_required,status")
+.order("reference_number",{ascending:false});
 
-  records = data || [];
-  displayApplications();
+if(error){
+document.getElementById("count").textContent = error.message;
+return;
+}
+
+records = data || [];
+displayApplications();
 }
 
 function displayApplications(){
-  const search = document.getElementById("search").value.toLowerCase();
 
-  const filtered = records.filter(row =>
-    (row.full_name || "").toLowerCase().includes(search) ||
-    (row.reference_number || "").toLowerCase().includes(search)
-  );
+const search = document.getElementById("search").value.toLowerCase();
 
-  document.getElementById("count").textContent =
-    "Total applications: " + records.length;
+const filtered = records.filter(row =>
+(row.full_name || "").toLowerCase().includes(search) ||
+(row.reference_number || "").toLowerCase().includes(search)
+);
 
-  document.getElementById("applications").innerHTML =
-    filtered.map(row => `
-      <tr>
-        <td>${escapeHTML(row.reference_number)}</td>
-        <td>${escapeHTML(row.full_name)}</td>
-        <td>${escapeHTML(row.phone)}</td>
-        <td>${escapeHTML(row.email)}</td>
-        <td>${escapeHTML(row.intended_programme)}</td>
-        <td>${escapeHTML(row.service_required)}</td>
-      </tr>
-    `).join("");
+document.getElementById("count").textContent =
+"Total applications: " + records.length;
+
+document.getElementById("applications").innerHTML =
+filtered.map(row => `
+
+<tr>
+<td>${escapeHTML(row.reference_number)}</td>
+<td>${escapeHTML(row.full_name)}</td>
+<td>${escapeHTML(row.phone)}</td>
+<td>${escapeHTML(row.email)}</td>
+<td>${escapeHTML(row.intended_programme)}</td>
+<td>${escapeHTML(row.service_required)}</td>
+
+<td>
+<select class="status"
+data-reference="${escapeHTML(row.reference_number)}"
+onchange="updateStatus(this)">
+
+<option value="Pending" ${row.status === "Pending" ? "selected" : ""}>Pending</option>
+
+<option value="Approved" ${row.status === "Approved" ? "selected" : ""}>Approved</option>
+
+<option value="Rejected" ${row.status === "Rejected" ? "selected" : ""}>Rejected</option>
+
+</select>
+</td>
+</tr>
+
+`).join("");
+
+}
+
+async function updateStatus(select){
+
+const reference = select.dataset.reference;
+const newStatus = select.value;
+
+document.getElementById("notice").textContent =
+"Saving status...";
+
+const {error} = await db
+.from("student_applications")
+.update({status:newStatus})
+.eq("reference_number",reference);
+
+if(error){
+
+document.getElementById("notice").textContent =
+"Update failed: " + error.message;
+
+return;
+}
+
+const record = records.find(
+row => row.reference_number === reference
+);
+
+if(record){
+record.status = newStatus;
+}
+
+document.getElementById("notice").textContent =
+"Application status updated successfully!";
+
 }
 
 function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[char]);
+
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
+
 }
 
 async function logout(){
-  await db.auth.signOut();
-  records = [];
-  document.getElementById("dashboard").style.display = "none";
-  document.getElementById("login").style.display = "block";
-  document.getElementById("password").value = "";
-  document.getElementById("message").textContent = "";
+
+await db.auth.signOut();
+
+records = [];
+
+document.getElementById("dashboard").style.display = "none";
+document.getElementById("login").style.display = "block";
+document.getElementById("password").value = "";
+document.getElementById("message").textContent = "";
+
 }
 
-db.auth.onAuthStateChange((event, session) => {
-  if(event === "SIGNED_IN" && session){
-    setTimeout(checkAdmin, 0);
-  }
-});
-
 </script>
+
 </body>
 </html>
