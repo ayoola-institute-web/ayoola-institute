@@ -15,13 +15,16 @@ header{background:#123d32;color:white;padding:20px;text-align:center}
 input,button,select{padding:12px;border-radius:6px;border:1px solid #ccc;margin:5px 0;font-size:14px}
 input{width:100%}
 button{background:#146c43;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .logout,.close{background:#b42318}
 .view{background:#145da0}
+.verify{background:#146c43}
+.reject{background:#b42318}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat{text-align:center}
 .stat h2{color:#146c43}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:850px}
+table{width:100%;border-collapse:collapse;min-width:950px}
 th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
 th{background:#123d32;color:white}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:15px}
@@ -31,6 +34,8 @@ th{background:#123d32;color:white}
 .detail{padding:11px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
 .detail strong{display:block;color:#555;font-size:13px;margin-bottom:5px}
 .detail span{font-size:15px}
+.payment-actions{padding:15px;background:#f0f7f3;border-radius:8px;margin-top:15px}
+.payment-actions button{margin-right:6px}
 .close{float:right}
 #dashboard{display:none}
 @media(max-width:650px){
@@ -86,7 +91,8 @@ th{background:#123d32;color:white}
 <th>Email</th>
 <th>Programme</th>
 <th>Service</th>
-<th>Status</th>
+<th>Application Status</th>
+<th>Payment Status</th>
 <th>Action</th>
 </tr>
 </thead>
@@ -94,7 +100,6 @@ th{background:#123d32;color:white}
 </table>
 </div>
 </div>
-
 </div>
 </div>
 
@@ -112,7 +117,10 @@ const SUPABASE_KEY="sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
 const ADMIN_UID="6ec4816e-bacb-4bf9-9f79-ad1251ff6e00";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let applications=[];
+let currentAdminId=null;
+let selectedApplication=null;
 
 async function login(){
 const email=document.getElementById("email").value.trim();
@@ -123,7 +131,10 @@ message.textContent="Logging in...";
 
 const {data,error}=await db.auth.signInWithPassword({email,password});
 
-if(error){message.textContent=error.message;return;}
+if(error){
+message.textContent=error.message;
+return;
+}
 
 if(data.user.id!==ADMIN_UID){
 await db.auth.signOut();
@@ -131,8 +142,10 @@ message.textContent="Access denied.";
 return;
 }
 
+currentAdminId=data.user.id;
 document.getElementById("loginBox").style.display="none";
 document.getElementById("dashboard").style.display="block";
+
 loadApplications();
 }
 
@@ -142,10 +155,15 @@ location.reload();
 }
 
 async function loadApplications(){
-const {data,error}=await db.from("student_applications")
-.select("*").order("created_at",{ascending:false});
+const {data,error}=await db
+.from("student_applications")
+.select("*")
+.order("created_at",{ascending:false});
 
-if(error){alert(error.message);return;}
+if(error){
+alert("Unable to load applications: "+error.message);
+return;
+}
 
 applications=data||[];
 updateStatistics();
@@ -183,40 +201,31 @@ tr.appendChild(cell(a.phone));
 tr.appendChild(cell(a.email));
 tr.appendChild(cell(a.intended_programme));
 tr.appendChild(cell(a.service_required));
-
-const statusCell=document.createElement("td");
-const select=document.createElement("select");
-
-["Pending","Approved","Rejected"].forEach(status=>{
-const option=document.createElement("option");
-option.value=status;
-option.textContent=status;
-if((a.status||"Pending")===status)option.selected=true;
-select.appendChild(option);
-});
-
-select.addEventListener("change",()=>updateStatus(a.reference_number,select.value));
-statusCell.appendChild(select);
-tr.appendChild(statusCell);
+tr.appendChild(cell(a.status||"Pending"));
+tr.appendChild(cell(a.payment_status||"Pending"));
 
 const actionCell=document.createElement("td");
 const viewButton=document.createElement("button");
 viewButton.textContent="View Details";
 viewButton.className="view";
-viewButton.onclick=()=>viewDetails(a.reference_number);
+viewButton.onclick=()=>viewDetails(a.id);
 actionCell.appendChild(viewButton);
-tr.appendChild(actionCell);
 
+tr.appendChild(actionCell);
 tbody.appendChild(tr);
 });
 }
 
-async function updateStatus(reference,status){
-const {error}=await db.from("student_applications")
+async function updateStatus(id,status){
+const {error}=await db
+.from("student_applications")
 .update({status:status})
-.eq("reference_number",reference);
+.eq("id",id);
 
-if(error){alert("Update failed: "+error.message);return;}
+if(error){
+alert("Application update failed: "+error.message);
+return;
+}
 
 alert("Application status updated successfully!");
 loadApplications();
@@ -234,17 +243,10 @@ return {additional_request:value};
 }
 }
 
-function viewDetails(reference){
-const app=applications.find(a=>a.reference_number===reference);
-if(!app)return;
-
-const extra=parseExtra(app.additional_information);
-const content=document.getElementById("detailsContent");
-content.innerHTML="";
-
-function getValue(keys){
+function getValue(app,extra,keys){
 for(const key of keys){
 const value=app[key]!==undefined&&app[key]!==null&&app[key]!==""?app[key]:extra[key];
+
 if(value!==undefined&&value!==null&&value!==""){
 return String(value);
 }
@@ -252,7 +254,7 @@ return String(value);
 return "Not provided";
 }
 
-function addSection(title,fields){
+function addSection(content,title,fields,app,extra){
 const section=document.createElement("div");
 section.className="section";
 
@@ -268,9 +270,7 @@ const label=document.createElement("strong");
 label.textContent=field.label;
 
 const value=document.createElement("span");
-value.textContent=field.keys[0]==="status"
-?(app.status||"Pending")
-:getValue(field.keys);
+value.textContent=getValue(app,extra,field.keys);
 
 row.appendChild(label);
 row.appendChild(value);
@@ -280,7 +280,17 @@ section.appendChild(row);
 content.appendChild(section);
 }
 
-addSection("Personal Information",[
+function viewDetails(id){
+const app=applications.find(a=>String(a.id)===String(id));
+if(!app)return;
+
+selectedApplication=app;
+
+const extra=parseExtra(app.additional_information);
+const content=document.getElementById("detailsContent");
+content.innerHTML="";
+
+addSection(content,"Personal Information",[
 {label:"Reference Number",keys:["reference_number"]},
 {label:"Full Name",keys:["full_name"]},
 {label:"Surname",keys:["surname"]},
@@ -295,18 +305,18 @@ addSection("Personal Information",[
 {label:"Residential Address",keys:["residential_address"]},
 {label:"State",keys:["state","state_of_origin"]},
 {label:"Local Government",keys:["local_government"]}
-]);
+],app,extra);
 
-addSection("Educational Background",[
+addSection(content,"Educational Background",[
 {label:"Previous School",keys:["previous_school"]},
 {label:"Highest Qualification",keys:["highest_qualification"]},
 {label:"Previous Institution",keys:["previous_institution"]},
 {label:"Previous Course",keys:["previous_course"]},
 {label:"Graduation Year",keys:["graduation_year"]},
 {label:"NYSC Status",keys:["nysc_status"]}
-]);
+],app,extra);
 
-addSection("Admission Details",[
+addSection(content,"Admission Details",[
 {label:"Application Type",keys:["application_type"]},
 {label:"Intended Programme",keys:["intended_programme"]},
 {label:"Institution of Choice",keys:["institution_of_choice"]},
@@ -317,57 +327,153 @@ addSection("Admission Details",[
 {label:"Admission Session",keys:["admission_session"]},
 {label:"Study Centre State",keys:["study_centre_state"]},
 {label:"Study Centre Name",keys:["study_centre_name"]}
-]);
+],app,extra);
 
-addSection("O'Level Information",[
+addSection(content,"O'Level Information",[
 {label:"Examination Type",keys:["olevel_exam_type"]},
 {label:"Examination Year",keys:["olevel_exam_year"]},
 {label:"Examination Number",keys:["olevel_exam_number"]},
 {label:"O'Level Results",keys:["olevel_results"]}
-]);
+],app,extra);
 
-addSection("Next of Kin",[
+addSection(content,"Next of Kin",[
 {label:"Name",keys:["next_of_kin_name"]},
 {label:"Relationship",keys:["next_of_kin_relationship"]},
 {label:"Phone",keys:["next_of_kin_phone"]},
 {label:"Address",keys:["next_of_kin_address"]}
-]);
+],app,extra);
 
-addSection("Referee Information",[
+addSection(content,"Referee Information",[
 {label:"Referee Name",keys:["referee_name"]},
 {label:"Occupation",keys:["referee_occupation"]},
 {label:"Phone",keys:["referee_phone"]},
 {label:"Email",keys:["referee_email"]}
-]);
+],app,extra);
 
-addSection("Payment Information",[
-{label:"Payment Method",keys:["payment_method"]},
-{label:"Payment Status",keys:["payment_status"]}
-]);
-
-addSection("Application Status",[
+addSection(content,"Application Status",[
 {label:"Current Application Status",keys:["status"]},
 {label:"Service Required",keys:["service_required"]},
 {label:"Additional Request",keys:["additional_request"]},
-{label:"Declaration Name",keys:["declaration_name"]},
-{label:"Declaration Date",keys:["declaration_date"]},
 {label:"Date Submitted",keys:["created_at"]}
-]);
+],app,extra);
+
+const payment=document.createElement("div");
+payment.className="section";
+
+const paymentHeading=document.createElement("h3");
+paymentHeading.textContent="Payment Verification";
+payment.appendChild(paymentHeading);
+
+function paymentRow(label,value){
+const row=document.createElement("div");
+row.className="detail";
+
+const strong=document.createElement("strong");
+strong.textContent=label;
+
+const span=document.createElement("span");
+span.textContent=value||"Not provided";
+
+row.appendChild(strong);
+row.appendChild(span);
+payment.appendChild(row);
+}
+
+paymentRow("Payment Method",getValue(app,extra,["payment_method"]));
+paymentRow("Payment Status",app.payment_status||"Pending");
+paymentRow("Payment Reference",app.payment_reference||"Not provided");
+paymentRow("Verified Date",app.payment_verified_at||"Not verified");
+
+const actions=document.createElement("div");
+actions.className="payment-actions";
+
+const referenceLabel=document.createElement("strong");
+referenceLabel.textContent="Payment Reference Number";
+actions.appendChild(referenceLabel);
+
+const referenceInput=document.createElement("input");
+referenceInput.id="paymentReferenceInput";
+referenceInput.placeholder="Enter payment reference number";
+referenceInput.value=app.payment_reference||"";
+actions.appendChild(referenceInput);
+
+const verifyButton=document.createElement("button");
+verifyButton.className="verify";
+verifyButton.textContent="Verify Payment";
+verifyButton.onclick=()=>changePaymentStatus("Verified");
+actions.appendChild(verifyButton);
+
+const rejectButton=document.createElement("button");
+rejectButton.className="reject";
+rejectButton.textContent="Reject Payment";
+rejectButton.onclick=()=>changePaymentStatus("Rejected");
+actions.appendChild(rejectButton);
+
+payment.appendChild(actions);
+content.appendChild(payment);
 
 document.getElementById("detailsModal").style.display="block";
 }
 
-function closeDetails(){
-document.getElementById("detailsModal").style.display="none";
+async function changePaymentStatus(newStatus){
+if(!selectedApplication)return;
+
+const reference=document.getElementById("paymentReferenceInput").value.trim();
+
+if(newStatus==="Verified"&&!reference){
+alert("Please enter the payment reference number before verifying payment.");
+return;
 }
 
-db.auth.getSession().then(({data})=>{
-if(data.session&&data.session.user.id===ADMIN_UID){
+const confirmation=confirm(
+"Are you sure you want to mark this payment as "+newStatus+"?"
+);
+
+if(!confirmation)return;
+
+const updateData={
+payment_status:newStatus,
+payment_reference:reference||null,
+payment_verified_at:newStatus==="Verified"?new Date().toISOString():null,
+payment_verified_by:newStatus==="Verified"?currentAdminId:null
+};
+
+const {error}=await db
+.from("student_applications")
+.update(updateData)
+.eq("id",selectedApplication.id);
+
+if(error){
+alert("Payment update failed: "+error.message);
+return;
+}
+
+alert("Payment status updated successfully!");
+
+closeDetails();
+await loadApplications();
+}
+
+function closeDetails(){
+document.getElementById("detailsModal").style.display="none";
+selectedApplication=null;
+}
+
+async function restoreSession(){
+const {data}=await db.auth.getSession();
+const session=data.session;
+
+if(session&&session.user.id===ADMIN_UID){
+currentAdminId=session.user.id;
 document.getElementById("loginBox").style.display="none";
 document.getElementById("dashboard").style.display="block";
 loadApplications();
+}else if(session){
+await db.auth.signOut();
 }
-});
+}
+
+restoreSession();
 </script>
 
 </body>
