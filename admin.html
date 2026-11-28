@@ -2,20 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AYOOLA Institute Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AYOOLA Institute - Admin Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-body{font-family:Arial;background:#f2f4f8;margin:0;color:#222}
-header{background:#123b65;color:white;padding:20px;text-align:center}
-main{max-width:1100px;margin:25px auto;padding:15px}
-.box{background:white;padding:20px;border-radius:10px;margin-bottom:20px}
-input{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
-button,select{padding:10px;border-radius:5px;cursor:pointer}
-button{background:#123b65;color:white;border:0;margin:5px}
-#logout{background:#b42318}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.card{background:white;padding:18px;border-radius:10px;text-align:center;box-shadow:0 2px 6px #ddd}
-.card h2{font-size:28px;margin:8px}
-.card p{font-size
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#222}
+header{background:#123d32;color:white;padding:20px;text-align:center}
+header h2{margin:0}
+.container{max-width:1100px;margin:25px auto;padding:15px}
+.box,.card{background:white;padding:18px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #ddd}
+input,button,select{padding:12px;border-radius:6px;border:1px solid #ccc;margin:5px 0;font-size:14px}
+input{width:100%}
+button{background:#146c43;color:white;border:0;cursor:pointer}
+button:hover{opacity:.85}
+.logout{background:#b42318}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{text-align:center;background:white;padding:18px;border-radius:10px;box-shadow:0 2px 8px #ddd}
+.stat h2{color:#146c43;margin:8px}
+table{width:100%;border-collapse:collapse;background:white;min-width:850px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
+th{background:#123d32;color:white}
+.table-wrap{overflow-x:auto}
+.view{background:#145da0}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:20px}
