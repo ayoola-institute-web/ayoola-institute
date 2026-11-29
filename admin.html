@@ -10,37 +10,33 @@
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#222}
 header{background:#123d32;color:white;padding:20px;text-align:center}
-.container{max-width:1200px;margin:25px auto;padding:15px}
-.box,.stat{background:white;padding:18px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #ddd}
-input,button,select{padding:12px;border-radius:6px;border:1px solid #ccc;margin:5px 0;font-size:14px}
+.container{max-width:1250px;margin:22px auto;padding:14px}
+.box,.stat{background:white;padding:18px;border-radius:10px;margin-bottom:17px;box-shadow:0 2px 8px #ddd}
+input,button,select{padding:11px;border-radius:6px;border:1px solid #ccc;margin:5px 3px;font-size:14px}
 input{width:100%}
 button{background:#146c43;color:white;border:0;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.logout,.close{background:#b42318}
+.logout,.close,.reject{background:#b42318}
 .view{background:#145da0}
-.verify{background:#146c43}
-.reject{background:#b42318}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat{text-align:center}
 .stat h2{color:#146c43}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:950px}
-th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:1050px}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
 th{background:#123d32;color:white}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:15px}
-.modal-content{background:white;max-width:750px;margin:20px auto;padding:22px;border-radius:10px}
-.section{margin-top:20px;border:1px solid #ddd;border-radius:8px;overflow:hidden}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:12px}
+.modal-content{background:white;max-width:850px;margin:18px auto;padding:20px;border-radius:10px}
+.section{margin-top:18px;border:1px solid #ddd;border-radius:8px;overflow:hidden}
 .section h3{background:#123d32;color:white;padding:12px;margin:0}
-.detail{padding:11px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.detail{padding:10px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
 .detail strong{display:block;color:#555;font-size:13px;margin-bottom:5px}
-.detail span{font-size:15px}
-.payment-actions{padding:15px;background:#f0f7f3;border-radius:8px;margin-top:15px}
-.payment-actions button{margin-right:6px}
+.detail span{font-size:15px;white-space:pre-wrap}
+.actions{padding:14px;background:#f0f7f3;border-radius:8px;margin-top:14px}
 .close{float:right}
 #dashboard{display:none}
 @media(max-width:650px){
 .stats{grid-template-columns:repeat(2,1fr)}
-.modal-content{padding:14px}
+.modal-content{padding:12px}
 }
 </style>
 </head>
@@ -79,7 +75,8 @@ th{background:#123d32;color:white}
 
 <div class="box">
 <h3>Student Applications</h3>
-<input id="search" placeholder="Search by name or reference number" oninput="displayApplications()">
+
+<input id="search" placeholder="Search by name, phone or reference number" oninput="displayApplications()">
 
 <div class="table-wrap">
 <table>
@@ -112,6 +109,7 @@ th{background:#123d32;color:white}
 </div>
 
 <script>
+
 const SUPABASE_URL="https://tieslvidbdglynsyiadj.supabase.co";
 const SUPABASE_KEY="sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
 const ADMIN_UID="6ec4816e-bacb-4bf9-9f79-ad1251ff6e00";
@@ -123,6 +121,7 @@ let currentAdminId=null;
 let selectedApplication=null;
 
 async function login(){
+
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const message=document.getElementById("loginMessage");
@@ -143,10 +142,13 @@ return;
 }
 
 currentAdminId=data.user.id;
+showDashboard();
+await loadApplications();
+}
+
+function showDashboard(){
 document.getElementById("loginBox").style.display="none";
 document.getElementById("dashboard").style.display="block";
-
-loadApplications();
 }
 
 async function logout(){
@@ -155,6 +157,7 @@ location.reload();
 }
 
 async function loadApplications(){
+
 const {data,error}=await db
 .from("student_applications")
 .select("*")
@@ -171,90 +174,135 @@ displayApplications();
 }
 
 function updateStatistics(){
+
 document.getElementById("total").textContent=applications.length;
-document.getElementById("pending").textContent=applications.filter(a=>(a.status||"Pending")==="Pending").length;
-document.getElementById("approved").textContent=applications.filter(a=>a.status==="Approved").length;
-document.getElementById("rejected").textContent=applications.filter(a=>a.status==="Rejected").length;
+
+document.getElementById("pending").textContent=
+applications.filter(a=>(a.status||"Pending")==="Pending").length;
+
+document.getElementById("approved").textContent=
+applications.filter(a=>a.status==="Approved").length;
+
+document.getElementById("rejected").textContent=
+applications.filter(a=>a.status==="Rejected").length;
 }
 
 function displayApplications(){
-const search=document.getElementById("search").value.toLowerCase();
+
+const search=(document.getElementById("search").value||"").toLowerCase();
 const tbody=document.getElementById("applicationList");
+
 tbody.innerHTML="";
 
 applications.filter(a=>
-String(a.full_name||"").toLowerCase().includes(search)||
-String(a.reference_number||"").toLowerCase().includes(search)
+[a.full_name,a.reference_number,a.phone,a.email]
+.some(v=>String(v||"").toLowerCase().includes(search))
 ).forEach(a=>{
 
 const tr=document.createElement("tr");
 
-function cell(value){
+[
+a.reference_number,
+a.full_name,
+a.phone,
+a.email,
+a.intended_programme,
+a.service_required
+].forEach(v=>{
 const td=document.createElement("td");
-td.textContent=value||"-";
-return td;
-}
+td.textContent=v||"-";
+tr.appendChild(td);
+});
 
-tr.appendChild(cell(a.reference_number));
-tr.appendChild(cell(a.full_name));
-tr.appendChild(cell(a.phone));
-tr.appendChild(cell(a.email));
-tr.appendChild(cell(a.intended_programme));
-tr.appendChild(cell(a.service_required));
-tr.appendChild(cell(a.status||"Pending"));
-tr.appendChild(cell(a.payment_status||"Pending"));
+const statusTd=document.createElement("td");
+const select=document.createElement("select");
 
-const actionCell=document.createElement("td");
-const viewButton=document.createElement("button");
-viewButton.textContent="View Details";
-viewButton.className="view";
-viewButton.onclick=()=>viewDetails(a.id);
-actionCell.appendChild(viewButton);
+["Pending","Approved","Rejected"].forEach(s=>{
+const option=document.createElement("option");
+option.value=s;
+option.textContent=s;
+select.appendChild(option);
+});
 
-tr.appendChild(actionCell);
+select.value=a.status||"Pending";
+select.onchange=()=>updateStatus(a.id,select.value);
+
+statusTd.appendChild(select);
+tr.appendChild(statusTd);
+
+const payTd=document.createElement("td");
+payTd.textContent=a.payment_status||"Pending";
+tr.appendChild(payTd);
+
+const actionTd=document.createElement("td");
+const button=document.createElement("button");
+
+button.className="view";
+button.textContent="View Details";
+button.onclick=()=>viewDetails(a.id);
+
+actionTd.appendChild(button);
+tr.appendChild(actionTd);
+
 tbody.appendChild(tr);
+
 });
 }
 
 async function updateStatus(id,status){
+
 const {error}=await db
 .from("student_applications")
-.update({status:status})
+.update({status})
 .eq("id",id);
 
 if(error){
 alert("Application update failed: "+error.message);
+await loadApplications();
 return;
 }
 
-alert("Application status updated successfully!");
-loadApplications();
+await loadApplications();
 }
 
 function parseExtra(value){
+
 if(!value)return {};
+
 if(typeof value==="object")return value;
 
 try{
-const parsed=JSON.parse(value);
-return typeof parsed==="object"&&parsed!==null?parsed:{};
+const result=JSON.parse(value);
+return result&&typeof result==="object"?result:{};
 }catch(e){
 return {additional_request:value};
 }
 }
 
-function getValue(app,extra,keys){
-for(const key of keys){
-const value=app[key]!==undefined&&app[key]!==null&&app[key]!==""?app[key]:extra[key];
+function prettyLabel(key){
 
-if(value!==undefined&&value!==null&&value!==""){
-return String(value);
-}
-}
-return "Not provided";
+return key.replace(/_/g," ")
+.replace(/\b\w/g,c=>c.toUpperCase());
 }
 
-function addSection(content,title,fields,app,extra){
+function addDetail(section,label,value){
+
+const row=document.createElement("div");
+row.className="detail";
+
+const strong=document.createElement("strong");
+strong.textContent=label;
+
+const span=document.createElement("span");
+span.textContent=(value===null||value===undefined||value==="")
+?"Not provided":String(value);
+
+row.append(strong,span);
+section.appendChild(row);
+}
+
+function addSection(parent,title,fields,app,extra){
+
 const section=document.createElement("div");
 section.className="section";
 
@@ -262,100 +310,145 @@ const heading=document.createElement("h3");
 heading.textContent=title;
 section.appendChild(heading);
 
-fields.forEach(field=>{
-const row=document.createElement("div");
-row.className="detail";
+fields.forEach(([label,key])=>{
 
-const label=document.createElement("strong");
-label.textContent=field.label;
+let value=app[key];
 
-const value=document.createElement("span");
-value.textContent=getValue(app,extra,field.keys);
+if(value===undefined||value===null||value===""){
+value=extra[key];
+}
 
-row.appendChild(label);
-row.appendChild(value);
-section.appendChild(row);
+addDetail(section,label,value);
+
 });
 
-content.appendChild(section);
+parent.appendChild(section);
 }
 
 function viewDetails(id){
+
 const app=applications.find(a=>String(a.id)===String(id));
+
 if(!app)return;
 
 selectedApplication=app;
 
 const extra=parseExtra(app.additional_information);
 const content=document.getElementById("detailsContent");
+
 content.innerHTML="";
 
 addSection(content,"Personal Information",[
-{label:"Reference Number",keys:["reference_number"]},
-{label:"Full Name",keys:["full_name"]},
-{label:"Surname",keys:["surname"]},
-{label:"First Name",keys:["first_name"]},
-{label:"Other Names",keys:["other_names"]},
-{label:"Date of Birth",keys:["date_of_birth"]},
-{label:"Gender",keys:["gender"]},
-{label:"Marital Status",keys:["marital_status"]},
-{label:"Nationality",keys:["nationality"]},
-{label:"Phone Number",keys:["phone"]},
-{label:"Email Address",keys:["email"]},
-{label:"Residential Address",keys:["residential_address"]},
-{label:"State",keys:["state","state_of_origin"]},
-{label:"Local Government",keys:["local_government"]}
+["Reference Number","reference_number"],
+["Full Name","full_name"],
+["Surname","surname"],
+["First Name","first_name"],
+["Other Names","other_names"],
+["Date of Birth","date_of_birth"],
+["Gender","gender"],
+["Marital Status","marital_status"],
+["Nationality","nationality"],
+["Phone Number","phone"],
+["Email Address","email"],
+["Residential Address","residential_address"],
+["State of Origin","state"],
+["Local Government","local_government"]
 ],app,extra);
 
 addSection(content,"Educational Background",[
-{label:"Previous School",keys:["previous_school"]},
-{label:"Highest Qualification",keys:["highest_qualification"]},
-{label:"Previous Institution",keys:["previous_institution"]},
-{label:"Previous Course",keys:["previous_course"]},
-{label:"Graduation Year",keys:["graduation_year"]},
-{label:"NYSC Status",keys:["nysc_status"]}
+["Previous School","previous_school"],
+["Highest Qualification","highest_qualification"],
+["Previous Institution","previous_institution"],
+["Previous Course","previous_course"],
+["Graduation Year","graduation_year"],
+["NYSC Status","nysc_status"]
 ],app,extra);
 
 addSection(content,"Admission Details",[
-{label:"Application Type",keys:["application_type"]},
-{label:"Intended Programme",keys:["intended_programme"]},
-{label:"Institution of Choice",keys:["institution_of_choice"]},
-{label:"Admission Level",keys:["admission_level"]},
-{label:"Faculty",keys:["faculty"]},
-{label:"Department",keys:["department"]},
-{label:"Entry Level",keys:["entry_level"]},
-{label:"Admission Session",keys:["admission_session"]},
-{label:"Study Centre State",keys:["study_centre_state"]},
-{label:"Study Centre Name",keys:["study_centre_name"]}
+["Application Type","application_type"],
+["Intended Programme","intended_programme"],
+["Institution of Choice","institution_of_choice"],
+["Admission Level","admission_level"],
+["Faculty","faculty"],
+["Department","department"],
+["Entry Level","entry_level"],
+["Admission Session","admission_session"],
+["Study Centre State","study_centre_state"],
+["Study Centre Name","study_centre_name"]
 ],app,extra);
 
 addSection(content,"O'Level Information",[
-{label:"Examination Type",keys:["olevel_exam_type"]},
-{label:"Examination Year",keys:["olevel_exam_year"]},
-{label:"Examination Number",keys:["olevel_exam_number"]},
-{label:"O'Level Results",keys:["olevel_results"]}
+["Examination Type","olevel_exam_type"],
+["Examination Year","olevel_exam_year"],
+["Examination Number","olevel_exam_number"],
+["O'Level Results","olevel_results"]
 ],app,extra);
 
 addSection(content,"Next of Kin",[
-{label:"Name",keys:["next_of_kin_name"]},
-{label:"Relationship",keys:["next_of_kin_relationship"]},
-{label:"Phone",keys:["next_of_kin_phone"]},
-{label:"Address",keys:["next_of_kin_address"]}
+["Name","next_of_kin_name"],
+["Relationship","next_of_kin_relationship"],
+["Phone","next_of_kin_phone"],
+["Address","next_of_kin_address"]
 ],app,extra);
 
 addSection(content,"Referee Information",[
-{label:"Referee Name",keys:["referee_name"]},
-{label:"Occupation",keys:["referee_occupation"]},
-{label:"Phone",keys:["referee_phone"]},
-{label:"Email",keys:["referee_email"]}
+["Referee Name","referee_name"],
+["Occupation","referee_occupation"],
+["Phone","referee_phone"],
+["Email","referee_email"]
 ],app,extra);
 
-addSection(content,"Application Status",[
-{label:"Current Application Status",keys:["status"]},
-{label:"Service Required",keys:["service_required"]},
-{label:"Additional Request",keys:["additional_request"]},
-{label:"Date Submitted",keys:["created_at"]}
+addSection(content,"Other Application Information",[
+["Service Required","service_required"],
+["Additional Request","additional_request"],
+["Payment Method","payment_method"],
+["Date Submitted","created_at"]
 ],app,extra);
+
+const known=new Set([
+"surname","first_name","other_names","date_of_birth","gender",
+"marital_status","nationality","state","local_government",
+"previous_school","highest_qualification","previous_institution",
+"previous_course","graduation_year","nysc_status","application_type",
+"admission_level","faculty","department","entry_level",
+"admission_session","study_centre_state","study_centre_name",
+"olevel_exam_type","olevel_exam_year","olevel_exam_number",
+"olevel_results","next_of_kin_name","next_of_kin_relationship",
+"next_of_kin_phone","next_of_kin_address","referee_name",
+"referee_occupation","referee_phone","referee_email",
+"additional_request","payment_method","declaration"
+]);
+
+const extras=Object.entries(extra).filter(([key,value])=>
+!known.has(key)&&value!==null&&value!==undefined&&value!==""
+);
+
+if(extras.length){
+
+const section=document.createElement("div");
+section.className="section";
+
+const heading=document.createElement("h3");
+heading.textContent="Additional Submitted Fields";
+section.appendChild(heading);
+
+extras.forEach(([key,value])=>{
+addDetail(section,prettyLabel(key),
+typeof value==="object"?JSON.stringify(value):value);
+});
+
+content.appendChild(section);
+}
+
+const status=document.createElement("div");
+status.className="section";
+
+const statusHeading=document.createElement("h3");
+statusHeading.textContent="Application Status";
+status.appendChild(statusHeading);
+
+addDetail(status,"Current Status",app.status||"Pending");
+content.appendChild(status);
 
 const payment=document.createElement("div");
 payment.className="section";
@@ -364,50 +457,34 @@ const paymentHeading=document.createElement("h3");
 paymentHeading.textContent="Payment Verification";
 payment.appendChild(paymentHeading);
 
-function paymentRow(label,value){
-const row=document.createElement("div");
-row.className="detail";
-
-const strong=document.createElement("strong");
-strong.textContent=label;
-
-const span=document.createElement("span");
-span.textContent=value||"Not provided";
-
-row.appendChild(strong);
-row.appendChild(span);
-payment.appendChild(row);
-}
-
-paymentRow("Payment Method",getValue(app,extra,["payment_method"]));
-paymentRow("Payment Status",app.payment_status||"Pending");
-paymentRow("Payment Reference",app.payment_reference||"Not provided");
-paymentRow("Verified Date",app.payment_verified_at||"Not verified");
+addDetail(payment,"Payment Status",app.payment_status||"Pending");
+addDetail(payment,"Payment Reference",app.payment_reference);
+addDetail(payment,"Verified Date",app.payment_verified_at);
+addDetail(payment,"Verified By Admin ID",app.payment_verified_by);
 
 const actions=document.createElement("div");
-actions.className="payment-actions";
+actions.className="actions";
 
-const referenceLabel=document.createElement("strong");
-referenceLabel.textContent="Payment Reference Number";
-actions.appendChild(referenceLabel);
+const label=document.createElement("strong");
+label.textContent="Payment Reference Number";
+actions.appendChild(label);
 
-const referenceInput=document.createElement("input");
-referenceInput.id="paymentReferenceInput";
-referenceInput.placeholder="Enter payment reference number";
-referenceInput.value=app.payment_reference||"";
-actions.appendChild(referenceInput);
+const input=document.createElement("input");
+input.id="paymentReferenceInput";
+input.placeholder="Enter payment reference number";
+input.value=app.payment_reference||"";
+actions.appendChild(input);
 
-const verifyButton=document.createElement("button");
-verifyButton.className="verify";
-verifyButton.textContent="Verify Payment";
-verifyButton.onclick=()=>changePaymentStatus("Verified");
-actions.appendChild(verifyButton);
+const verify=document.createElement("button");
+verify.textContent="Verify Payment";
+verify.onclick=()=>changePaymentStatus("Verified");
+actions.appendChild(verify);
 
-const rejectButton=document.createElement("button");
-rejectButton.className="reject";
-rejectButton.textContent="Reject Payment";
-rejectButton.onclick=()=>changePaymentStatus("Rejected");
-actions.appendChild(rejectButton);
+const reject=document.createElement("button");
+reject.className="reject";
+reject.textContent="Reject Payment";
+reject.onclick=()=>changePaymentStatus("Rejected");
+actions.appendChild(reject);
 
 payment.appendChild(actions);
 content.appendChild(payment);
@@ -416,26 +493,29 @@ document.getElementById("detailsModal").style.display="block";
 }
 
 async function changePaymentStatus(newStatus){
+
 if(!selectedApplication)return;
 
-const reference=document.getElementById("paymentReferenceInput").value.trim();
+const reference=document
+.getElementById("paymentReferenceInput")
+.value.trim();
 
 if(newStatus==="Verified"&&!reference){
-alert("Please enter the payment reference number before verifying payment.");
+alert("Enter the payment reference number first.");
 return;
 }
 
-const confirmation=confirm(
-"Are you sure you want to mark this payment as "+newStatus+"?"
-);
-
-if(!confirmation)return;
+if(!confirm(
+"Have you checked the bank transaction and do you want to mark this payment "+newStatus+"?"
+))return;
 
 const updateData={
 payment_status:newStatus,
 payment_reference:reference||null,
-payment_verified_at:newStatus==="Verified"?new Date().toISOString():null,
-payment_verified_by:newStatus==="Verified"?currentAdminId:null
+payment_verified_at:newStatus==="Verified"
+?new Date().toISOString():null,
+payment_verified_by:newStatus==="Verified"
+?currentAdminId:null
 };
 
 const {error}=await db
@@ -448,32 +528,38 @@ alert("Payment update failed: "+error.message);
 return;
 }
 
-alert("Payment status updated successfully!");
+alert("Payment status updated.");
 
 closeDetails();
 await loadApplications();
 }
 
 function closeDetails(){
+
 document.getElementById("detailsModal").style.display="none";
 selectedApplication=null;
 }
 
 async function restoreSession(){
+
 const {data}=await db.auth.getSession();
 const session=data.session;
 
 if(session&&session.user.id===ADMIN_UID){
+
 currentAdminId=session.user.id;
-document.getElementById("loginBox").style.display="none";
-document.getElementById("dashboard").style.display="block";
-loadApplications();
+showDashboard();
+await loadApplications();
+
 }else if(session){
+
 await db.auth.signOut();
+
 }
 }
 
 restoreSession();
+
 </script>
 
 </body>
