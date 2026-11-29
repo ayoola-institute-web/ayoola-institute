@@ -3,289 +3,494 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AYOOLA Institute | Building Skills, Shaping Future</title>
+<title>AYOOLA Institute | Student Registration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--navy:#09264b;--gold:#d5a52a;--white:#fff;--light:#f4f6fa}
-*{box-sizing:border-box;scroll-behavior:smooth}
-body{margin:0;font-family:Arial,sans-serif;color:#222;background:var(--light);line-height:1.6}
-header{background:var(--navy);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.logo{font-size:23px;font-weight:bold;color:var(--gold)}
-header p{margin:0;font-size:12px}
-nav a{color:white;text-decoration:none;margin:8px;font-size:14px}
-.hero{background:linear-gradient(120deg,#09264b,#174b79);color:white;text-align:center;padding:75px 20px}
-.hero h1{font-size:38px;margin:0}
-.hero p{font-size:18px}
-.btn{display:inline-block;background:var(--gold);color:#10233c;padding:12px 22px;border:0;border-radius:5px;text-decoration:none;font-weight:bold;cursor:pointer}
-section{padding:45px 6%;scroll-margin-top:20px}
-h2{color:var(--navy);text-align:center}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:white;padding:22px;border-radius:9px;box-shadow:0 2px 10px #0001}
-.card h3{color:var(--navy)}
-form{max-width:850px;margin:auto;background:white;padding:25px;border-radius:10px;box-shadow:0 2px 12px #0001}
-label{display:block;font-weight:bold;margin-top:13px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:5px;margin-top:5px;font-size:15px}
-textarea{min-height:90px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.notice{background:#fff5d9;padding:13px;border-left:4px solid var(--gold);margin:15px 0}
-.hidden{display:none}
-footer{background:var(--navy);color:white;text-align:center;padding:28px}
-footer a{color:var(--gold)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#222}
+header{background:#123d32;color:white;text-align:center;padding:25px 15px}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0}
+nav{background:#146c43;text-align:center;padding:12px}
+nav a{color:white;text-decoration:none;margin:0 12px;font-weight:bold}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin-bottom:20px;border-radius:10px;box-shadow:0 2px 9px #ddd}
+h2{color:#146c43;margin-top:0}
+h3{background:#e8f3ed;padding:12px;border-left:4px solid #146c43}
+label{display:block;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font-size:15px}
+textarea{min-height:85px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:#146c43;color:white;border:0;padding:14px 22px;border-radius:6px;font-size:16px;cursor:pointer;width:100%;margin-top:18px}
 button:disabled{opacity:.6}
-@media(max-width:600px){.form-grid{grid-template-columns:1fr}.hero h1{font-size:29px}header{display:block}nav{margin-top:12px}}
+.note{background:#fff8df;padding:12px;border-radius:6px;font-size:14px}
+#message{padding:13px;margin-top:15px;border-radius:6px;display:none}
+.success{background:#d9f7e5;color:#14532d}
+.error{background:#fee2e2;color:#991b1b}
+footer{background:#123d32;color:white;text-align:center;padding:20px;margin-top:30px}
+.hidden{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}nav a{display:inline-block;margin:6px}}
 </style>
 </head>
+
 <body>
 
 <header>
-<div>
-<div class="logo">AYOOLA INSTITUTE</div>
-<p>Building Skills, Shaping Future</p>
-</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#about">About</a>
-<a href="#services">Services</a>
-<a href="#register">Registration</a>
-<a href="#contact">Contact</a>
-</nav>
+<h1>AYOOLA INSTITUTE</h1>
+<p><strong>Building Skills, Shaping Future</strong></p>
+<p>Educational Services and Student Registration Portal</p>
 </header>
 
-<div class="hero" id="home">
-<h1>Welcome to AYOOLA Institute</h1>
-<p>Building Skills, Shaping Future</p>
-<p>Your trusted partner for educational registration, academic support and student guidance.</p>
-<a href="#register" class="btn">Register / Apply Now</a>
-</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#services">Our Services</a>
+<a href="#registration">Register</a>
+<a href="#contact">Contact</a>
+</nav>
 
-<section id="about">
-<h2>About AYOOLA Institute</h2>
-<p style="max-width:850px;margin:auto;text-align:center">
-AYOOLA Institute is an educational support centre committed to helping students achieve their academic goals. We provide registration assistance, academic guidance and educational documentation services.
-</p>
+<div class="container">
+
+<section class="card" id="home">
+<h2>Welcome to AYOOLA Institute</h2>
+<p>We provide educational support services to help students achieve their academic goals.</p>
+<p>Complete the registration form below carefully. Ensure that all information supplied is correct.</p>
 </section>
 
-<section id="services">
-<h2>Our Educational Services</h2>
-<div class="cards">
-<div class="card"><h3>NOUN Admission</h3><p>Guidance and application support for prospective National Open University students.</p></div>
-<div class="card"><h3>WAEC, JAMB & NECO</h3><p>Registration assistance and examination guidance.</p></div>
-<div class="card"><h3>Project Writing</h3><p>Academic project guidance, formatting and documentation support.</p></div>
-<div class="card"><h3>SIWES Reports</h3><p>Assistance with industrial training reports and documentation.</p></div>
-<div class="card"><h3>Seminar Writing</h3><p>Seminar research, preparation and formatting support.</p></div>
-<div class="card"><h3>Student Guidance</h3><p>Educational information and support for students.</p></div>
-</div>
+<section class="card" id="services">
+<h2>Our Services</h2>
+<ul>
+<li>WAEC, JAMB and NECO registration assistance</li>
+<li>Student project writing support</li>
+<li>SIWES report assistance</li>
+<li>Seminar and academic report writing</li>
+<li>NOUN admission and application assistance</li>
+<li>Educational consultation and other academic services</li>
+</ul>
 </section>
 
-<section id="register">
-<h2>Student Registration Portal</h2>
-<p style="text-align:center">Select the service you require and complete the form.</p>
+<section class="card" id="registration">
+<h2>Student Application Form</h2>
+<p class="note">Please complete all required fields. Your application reference number will be generated automatically after successful submission.</p>
 
 <form id="applicationForm">
-<div class="notice">Please provide correct information. Our team may contact you to complete your registration.</div>
 
-<label>Application / Service Type *</label>
-<select id="service" required>
-<option value="">Select service</option>
+<h3>1. Personal Information</h3>
+
+<div class="grid">
+<div>
+<label> Surname *</label>
+<input name="surname" required>
+</div>
+<div>
+<label>First Name *</label>
+<input name="first_name" required>
+</div>
+</div>
+
+<label>Other Names</label>
+<input name="other_names">
+
+<div class="grid">
+<div>
+<label>Date of Birth *</label>
+<input type="date" name="date_of_birth" required>
+</div>
+<div>
+<label>Gender *</label>
+<select name="gender" required>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Marital Status</label>
+<select name="marital_status">
+<option value="">Select</option>
+<option>Single</option>
+<option>Married</option>
+<option>Divorced</option>
+<option>Widowed</option>
+</select>
+</div>
+<div>
+<label>Nationality</label>
+<input name="nationality" value="Nigerian">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>State of Origin</label>
+<input name="state">
+</div>
+<div>
+<label>Local Government Area</label>
+<input name="local_government">
+</div>
+</div>
+
+<label>Phone Number *</label>
+<input type="tel" name="phone" required>
+
+<label>Email Address *</label>
+<input type="email" name="email" required>
+
+<label>Residential Address *</label>
+<textarea name="residential_address" required></textarea>
+
+
+<h3>2. Educational Background</h3>
+
+<label>Previous School Attended</label>
+<input name="previous_school">
+
+<label>Highest Educational Qualification</label>
+<select name="highest_qualification">
+<option value="">Select Qualification</option>
+<option>Primary School Certificate</option>
+<option>Junior Secondary School Certificate</option>
+<option>Senior Secondary School Certificate</option>
+<option>OND</option>
+<option>NCE</option>
+<option>HND</option>
+<option>B.Sc / B.A / B.Ed</option>
+<option>Other</option>
+</select>
+
+<label>Previous Institution</label>
+<input name="previous_institution">
+
+<label>Previous Course of Study</label>
+<input name="previous_course">
+
+<label>Year of Graduation</label>
+<input type="number" name="graduation_year" min="1950" max="2100">
+
+<label>NYSC Status</label>
+<select name="nysc_status">
+<option value="">Select</option>
+<option>Not Applicable</option>
+<option>Not Mobilised</option>
+<option>Mobilised</option>
+<option>Currently Serving</option>
+<option>Completed</option>
+<option>Exempted</option>
+</select>
+
+
+<h3>3. Application and Programme Details</h3>
+
+<label>Application Type *</label>
+<select name="application_type" id="applicationType" required>
+<option value="">Select Application Type</option>
 <option value="NOUN Admission">NOUN Admission</option>
 <option value="WAEC Registration">WAEC Registration</option>
 <option value="JAMB Registration">JAMB Registration</option>
 <option value="NECO Registration">NECO Registration</option>
-<option value="Project Writing">Project Writing</option>
+<option value="Student Project">Student Project</option>
 <option value="SIWES Report">SIWES Report</option>
 <option value="Seminar Writing">Seminar Writing</option>
+<option value="Academic Report Writing">Academic Report Writing</option>
 <option value="Other Educational Service">Other Educational Service</option>
 </select>
 
-<div class="form-grid">
-<div><label>Surname *</label><input id="surname" required></div>
-<div><label>First Name *</label><input id="firstname" required></div>
-<div><label>Other Names</label><input id="othernames"></div>
-<div><label>Date of Birth</label><input id="dob" type="date"></div>
-<div><label>Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
-<div><label>Phone Number *</label><input id="phone" type="tel" required></div>
-<div><label>Email Address</label><input id="email" type="email"></div>
-<div><label>State of Residence</label><input id="state"></div>
-</div>
-
-<label>Residential Address</label>
-<textarea id="address"></textarea>
-
 <div id="nounFields" class="hidden">
-<h3 style="color:#09264b">NOUN Admission Details</h3>
-<label>Admission Category *</label>
-<select id="level">
-<option value="">Select category</option>
+<h3>NOUN Admission Details</h3>
+
+<label>Admission Level</label>
+<select name="admission_level">
+<option value="">Select Level</option>
 <option>Undergraduate</option>
-<option>Postgraduate Diploma (PGD)</option>
+<option>Postgraduate Diploma</option>
 <option>Masters</option>
 <option>PhD</option>
 </select>
-<label>Intended Programme / Course *</label>
-<input id="programme" placeholder="Enter your preferred programme">
-<label>Preferred Faculty</label>
-<input id="faculty">
-<label>Preferred Department</label>
-<input id="department">
-<label>Preferred Study Centre State</label>
-<select id="centreState">
-<option value="">Select state</option>
-<option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option>
-<option>Anambra</option><option>Bauchi</option><option>Bayelsa</option>
-<option>Benue</option><option>Borno</option><option>Cross River</option>
-<option>Delta</option><option>Ebonyi</option><option>Edo</option>
-<option>Ekiti</option><option>Enugu</option><option>FCT Abuja</option>
-<option>Gombe</option><option>Imo</option><option>Jigawa</option>
-<option>Kaduna</option><option>Kano</option><option>Katsina</option>
-<option>Kebbi</option><option>Kogi</option><option>Kwara</option>
-<option>Lagos</option><option>Nasarawa</option><option>Niger</option>
-<option>Ogun</option><option>Ondo</option><option>Osun</option>
-<option>Oyo</option><option>Plateau</option><option>Rivers</option>
-<option>Sokoto</option><option>Taraba</option><option>Yobe</option>
-<option>Zamfara</option>
+
+<label>Faculty</label>
+<input name="faculty">
+
+<label>Department / Programme</label>
+<input name="department">
+
+<label>Entry Level</label>
+<select name="entry_level">
+<option value="">Select Entry Level</option>
+<option>100 Level</option>
+<option>200 Level</option>
+<option>300 Level</option>
+<option>400 Level</option>
+<option>Other</option>
 </select>
-<label>Preferred Study Centre Name</label>
-<input id="centreName" placeholder="Enter preferred centre name">
-<p class="notice">Please confirm the current approved study-centre details with NOUN before finalising your application.</p>
-<label>O'Level Examination</label>
-<select id="olevel">
-<option value="">Select examination</option>
-<option>WAEC</option><option>NECO</option><option>NABTEB</option><option>GCE</option>
-</select>
-<label>O'Level Examination Year</label>
-<input id="olevelYear" placeholder="e.g. 2024">
+
+<label>Admission Session</label>
+<input name="admission_session" placeholder="e.g. 2026/2027">
+
+<label>Study Centre State</label>
+<input name="study_centre_state">
+
+<label>Preferred Study Centre</label>
+<input name="study_centre_name">
 </div>
 
-<div id="otherFields">
-<label>Tell us more about the service you need</label>
-<textarea id="details" placeholder="Describe your request..."></textarea>
+<label>Institution of Choice (if applicable)</label>
+<input name="institution_of_choice">
+
+<label>Intended Programme / Course (if applicable)</label>
+<input name="intended_programme">
+
+
+<h3>4. O'Level Information</h3>
+
+<label>Examination Type</label>
+<select name="olevel_exam_type">
+<option value="">Select Examination</option>
+<option>WAEC</option>
+<option>NECO</option>
+<option>NABTEB</option>
+<option>GCE</option>
+<option>Other</option>
+</select>
+
+<div class="grid">
+<div>
+<label>Examination Year</label>
+<input type="number" name="olevel_exam_year" min="1980" max="2100">
+</div>
+<div>
+<label>Examination Number</label>
+<input name="olevel_exam_number">
+</div>
 </div>
 
-<h3 style="color:#09264b">Payment Information</h3>
+<label>O'Level Subjects and Grades</label>
+<textarea name="olevel_results" placeholder="Example: English - B3, Mathematics - C4, Biology - B2"></textarea>
+
+
+<h3>5. Next of Kin Information</h3>
+
+<label>Full Name</label>
+<input name="next_of_kin_name">
+
+<div class="grid">
+<div>
+<label>Relationship</label>
+<input name="next_of_kin_relationship">
+</div>
+<div>
+<label>Phone Number</label>
+<input type="tel" name="next_of_kin_phone">
+</div>
+</div>
+
+<label>Address</label>
+<textarea name="next_of_kin_address"></textarea>
+
+
+<h3>6. Referee Information</h3>
+
+<label>Referee Full Name</label>
+<input name="referee_name">
+
+<label>Occupation</label>
+<input name="referee_occupation">
+
+<div class="grid">
+<div>
+<label>Phone Number</label>
+<input type="tel" name="referee_phone">
+</div>
+<div>
+<label>Email Address</label>
+<input type="email" name="referee_email">
+</div>
+</div>
+
+
+<h3>7. Additional Request</h3>
+
+<label>Any other information or request?</label>
+<textarea name="additional_request"></textarea>
+
+
+<h3>8. Payment Information</h3>
+
 <label>Preferred Payment Method *</label>
-<select id="payment" required>
-<option value="">Choose payment method</option>
-<option value="Online Payment - Paystack">Online Payment - Paystack (coming soon)</option>
-<option value="Bank Transfer">Bank Transfer</option>
-<option value="Pay at Office">Pay at Office</option>
+<select name="payment_method" required>
+<option value="">Select Payment Method</option>
+<option>Bank Transfer</option>
+<option>Bank Deposit</option>
+<option>Other</option>
 </select>
-<div class="notice">Online payment will be activated after our secure Paystack payment account is connected. Do not send money to an unofficial account.</div>
 
-<label><input type="checkbox" id="agree" required style="width:auto"> I confirm that the information supplied is correct.</label>
-<br><br>
-<button class="btn" id="submitBtn" type="submit">Submit Application</button>
-<p id="message" role="status"></p>
+<p class="note">Payment will be reviewed by the administrator. Submitting this application does not automatically confirm payment.</p>
+
+
+<h3>9. Student Declaration</h3>
+
+<label>
+<input type="checkbox" name="declaration" value="I confirm that the information supplied is correct" required style="width:auto">
+I declare that the information supplied in this form is true and correct.
+</label>
+
+<button type="submit" id="submitButton">Submit Application</button>
+
+<div id="message"></div>
+
 </form>
 </section>
 
-<section id="contact">
-<h2>Reach Out to Us</h2>
-<div class="cards">
-<div class="card"><h3>WhatsApp / Phone</h3><p><a href="https://wa.me/2348077685087">0807 768 5087</a></p></div>
-<div class="card"><h3>Email</h3><p><a href="mailto:preceptdivine@gmail.com">preceptdivine@gmail.com</a></p></div>
-<div class="card"><h3>Our Locations</h3><p>54 Daleko Street, off Sifor Bus Stop, Ota, Ogun State.</p><p>Along Atan Bus Stop, Atan, Ota, Ogun State.</p></div>
-</div>
+<section class="card" id="contact">
+<h2>Contact AYOOLA Institute</h2>
+<p><strong>WhatsApp:</strong> 08077685087</p>
+<p><strong>Email:</strong> preceptdivine@gmail.com</p>
+<p><strong>Location 1:</strong> 54 Daleko Street, off Sifor Bus Stop, Ota, Ogun State.</p>
+<p><strong>Location 2:</strong> Along Atan Bus Stop, Atan, Ota, Ogun State.</p>
 </section>
 
+</div>
+
 <footer>
-<p><strong>AYOOLA INSTITUTE</strong></p>
+<p>AYOOLA Institute</p>
 <p>Building Skills, Shaping Future</p>
-<p>© <span id="year"></span> AYOOLA Institute. All rights reserved.</p>
+<p>&copy; 2026 AYOOLA Institute. All rights reserved.</p>
 </footer>
 
 <script>
-document.getElementById("year").textContent=new Date().getFullYear();
+const SUPABASE_URL = "https://tieslvidbdglynsyiadj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
 
-const service=document.getElementById("service");
-const nounFields=document.getElementById("nounFields");
-const programme=document.getElementById("programme");
-const level=document.getElementById("level");
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-service.addEventListener("change",()=>{
- const isNoun=service.value==="NOUN Admission";
- nounFields.classList.toggle("hidden",!isNoun);
- document.getElementById("otherFields").classList.toggle("hidden",isNoun);
- programme.required=isNoun;
- level.required=isNoun;
+const form = document.getElementById("applicationForm");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+const applicationType = document.getElementById("applicationType");
+const nounFields = document.getElementById("nounFields");
+
+applicationType.addEventListener("change", function(){
+    nounFields.classList.toggle("hidden", this.value !== "NOUN Admission");
 });
 
-document.getElementById("applicationForm").addEventListener("submit",async function(e){
- e.preventDefault();
+function generateReference(){
+    return "AYI-" + Date.now().toString() + Math.floor(100 + Math.random() * 900);
+}
 
- const msg=document.getElementById("message");
- const btn=document.getElementById("submitBtn");
- const isNoun=service.value==="NOUN Admission";
- const fullName=[
- document.getElementById("surname").value.trim(),
- document.getElementById("firstname").value.trim(),
- document.getElementById("othernames").value.trim()
- ].filter(Boolean).join(" ");
+form.addEventListener("submit", async function(event){
+    event.preventDefault();
 
- const reference="AYI-"+Date.now().toString().slice(-9);
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+    message.style.display = "none";
 
- const extra={
-  date_of_birth:document.getElementById("dob").value,
-  gender:document.getElementById("gender").value,
-  state:document.getElementById("state").value,
-  application_type:service.value,
-  admission_level:level.value,
-  faculty:document.getElementById("faculty").value,
-  department:document.getElementById("department").value,
-  study_centre_state:document.getElementById("centreState").value,
-  study_centre_name:document.getElementById("centreName").value,
-  olevel_exam_type:document.getElementById("olevel").value,
-  olevel_exam_year:document.getElementById("olevelYear").value,
-  additional_request:document.getElementById("details").value,
-  payment_method:document.getElementById("payment").value,
-  payment_status:"Pending"
- };
+    try {
+        const formData = new FormData(form);
+        const values = {};
 
- const payload={
-  reference_number:reference,
-  full_name:fullName,
-  phone:document.getElementById("phone").value.trim(),
-  email:document.getElementById("email").value.trim()||null,
-  residential_address:document.getElementById("address").value.trim()||null,
-  intended_programme:isNoun?programme.value.trim():service.value,
-  institution_of_choice:isNoun?"National Open University of Nigeria":null,
-  service_required:service.value,
-  additional_information:JSON.stringify(extra)
- };
+        for (const [key, value] of formData.entries()) {
+            values[key] = typeof value === "string" ? value.trim() : value;
+        }
 
- btn.disabled=true;
- btn.textContent="Submitting...";
- msg.textContent="Please wait. Your application is being submitted.";
+        const fullName = [
+            values.surname,
+            values.first_name,
+            values.other_names
+        ].filter(Boolean).join(" ");
 
- try{
-  const response=await fetch("https://tieslvidbdglynsyiadj.supabase.co/rest/v1/student_applications",{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":"sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB",
-    "Authorization":"Bearer sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB",
-    "Prefer":"return=minimal"
-   },
-   body:JSON.stringify(payload)
-  });
+        const referenceNumber = generateReference();
 
-  if(!response.ok){
-   const error=await response.text();
-   throw new Error(error);
-  }
+        const extraInformation = {
+            surname: values.surname || "",
+            first_name: values.first_name || "",
+            other_names: values.other_names || "",
+            date_of_birth: values.date_of_birth || "",
+            gender: values.gender || "",
+            marital_status: values.marital_status || "",
+            nationality: values.nationality || "",
+            state: values.state || "",
+            local_government: values.local_government || "",
 
-  msg.innerHTML="<strong>Application submitted successfully!</strong><br>Your reference number is: <strong>"+reference+"</strong><br>Please keep this number for future enquiries.";
-  this.reset();
-  nounFields.classList.add("hidden");
-  document.getElementById("otherFields").classList.remove("hidden");
-  programme.required=false;
-  level.required=false;
- }catch(error){
-  console.error(error);
-  msg.textContent="We could not submit your application. Please check your internet connection and try again. If the problem continues, contact us on WhatsApp.";
- }finally{
-  btn.disabled=false;
-  btn.textContent="Submit Application";
- }
+            previous_school: values.previous_school || "",
+            highest_qualification: values.highest_qualification || "",
+            previous_institution: values.previous_institution || "",
+            previous_course: values.previous_course || "",
+            graduation_year: values.graduation_year || "",
+            nysc_status: values.nysc_status || "",
+
+            application_type: values.application_type || "",
+            admission_level: values.admission_level || "",
+            faculty: values.faculty || "",
+            department: values.department || "",
+            entry_level: values.entry_level || "",
+            admission_session: values.admission_session || "",
+            study_centre_state: values.study_centre_state || "",
+            study_centre_name: values.study_centre_name || "",
+
+            olevel_exam_type: values.olevel_exam_type || "",
+            olevel_exam_year: values.olevel_exam_year || "",
+            olevel_exam_number: values.olevel_exam_number || "",
+            olevel_results: values.olevel_results || "",
+
+            next_of_kin_name: values.next_of_kin_name || "",
+            next_of_kin_relationship: values.next_of_kin_relationship || "",
+            next_of_kin_phone: values.next_of_kin_phone || "",
+            next_of_kin_address: values.next_of_kin_address || "",
+
+            referee_name: values.referee_name || "",
+            referee_occupation: values.referee_occupation || "",
+            referee_phone: values.referee_phone || "",
+            referee_email: values.referee_email || "",
+
+            additional_request: values.additional_request || "",
+            payment_method: values.payment_method || "",
+            declaration: values.declaration || ""
+        };
+
+        const application = {
+            reference_number: referenceNumber,
+            full_name: fullName,
+            phone: values.phone,
+            email: values.email,
+            residential_address: values.residential_address,
+            intended_programme: values.intended_programme || values.department || values.application_type,
+            institution_of_choice: values.institution_of_choice || "",
+            service_required: values.application_type,
+            additional_information: JSON.stringify(extraInformation)
+        };
+
+        const { data, error } = await db
+            .from("student_applications")
+            .insert([application])
+            .select("reference_number")
+            .single();
+
+        if (error) throw error;
+
+        message.className = "success";
+        message.innerHTML =
+            "<strong>Application submitted successfully!</strong><br><br>" +
+            "Your Application Reference Number is:<br><strong>" +
+            data.reference_number +
+            "</strong><br><br>Please keep this number for future enquiries.";
+
+        message.style.display = "block";
+        form.reset();
+        nounFields.classList.add("hidden");
+
+    } catch(error) {
+        message.className = "error";
+        message.textContent = "Application submission failed: " + error.message;
+        message.style.display = "block";
+    }
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit Application";
 });
 </script>
+
 </body>
 </html>
