@@ -462,19 +462,16 @@ form.addEventListener("submit", async function(event){
             additional_information: JSON.stringify(extraInformation)
         };
 
-        const { data, error } = await db
-            .from("student_applications")
-            .insert([application])
-            .select("reference_number")
-            .single();
+        const { error } = await db
+    .from("student_applications")
+    .insert([application]);
 
-        if (error) throw error;
-
+if (error) throw error;
         message.className = "success";
         message.innerHTML =
             "<strong>Application submitted successfully!</strong><br><br>" +
             "Your Application Reference Number is:<br><strong>" +
-            data.reference_number +
+            referenceNumber +
             "</strong><br><br>Please keep this number for future enquiries.";
 
         message.style.display = "block";
