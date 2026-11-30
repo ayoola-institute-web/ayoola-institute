@@ -512,7 +512,53 @@ loadNigeriaLocations();
 const jambFields = document.getElementById("jambFields");
 const jambEntryType = document.getElementById("jambEntryType");
 const directEntryEducation = document.getElementById("directEntryEducation");
+async function loadUniversities() {
+    const url = "https://raw.githubusercontent.com/reality-farouqk/nigeria-tertiary-institutions-api/main/data/nigerian_universities_faculties.csv";
 
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Unable to load universities");
+        }
+
+        const csv = await response.text();
+
+        const rows = csv.split(/\r?\n/).slice(1);
+
+        const universities = rows
+            .map(row => {
+                const match = row.match(/^\s*\d+\s*,\s*"?(.*?)"?\s*,/);
+                return match ? match[1].replace(/^"|"$/g, "").trim() : "";
+            })
+            .filter(Boolean);
+
+        const dropdowns = [
+            "firstChoice",
+            "secondChoice",
+            "thirdChoice",
+            "fourthChoice"
+        ];
+
+        dropdowns.forEach(id => {
+            const select = document.getElementById(id);
+
+            select.innerHTML = '<option value="">Select University</option>';
+
+            universities.forEach(name => {
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        });
+
+    } catch (error) {
+        console.error("University loading error:", error);
+    }
+}
+
+loadUniversities();
 function toggleSection(section, show) {
     section.classList.toggle("hidden", !show);
 
