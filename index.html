@@ -513,6 +513,7 @@ const jambFields = document.getElementById("jambFields");
 const jambEntryType = document.getElementById("jambEntryType");
 const directEntryEducation = document.getElementById("directEntryEducation");
 async function loadUniversities() {
+async function loadUniversities() {
     const url = "https://raw.githubusercontent.com/reality-farouqk/nigeria-tertiary-institutions-api/main/data/nigerian_universities_faculties.csv";
 
     try {
@@ -524,14 +525,38 @@ async function loadUniversities() {
 
         const csv = await response.text();
 
+        function parseCSVLine(line) {
+            const result = [];
+            let value = "";
+            let insideQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+
+                if (char === '"') {
+                    if (insideQuotes && line[i + 1] === '"') {
+                        value += '"';
+                        i++;
+                    } else {
+                        insideQuotes = !insideQuotes;
+                    }
+                } else if (char === ',' && !insideQuotes) {
+                    result.push(value.trim());
+                    value = "";
+                } else {
+                    value += char;
+                }
+            }
+
+            result.push(value.trim());
+            return result;
+        }
+
         const rows = csv.split(/\r?\n/).slice(1);
 
         const universities = rows
-            .map(row => {
-                const match = row.match(/^\s*\d+\s*,\s*"?(.*?)"?\s*,/);
-                return match ? match[1].replace(/^"|"$/g, "").trim() : "";
-            })
-            .filter(Boolean);
+            .map(row => parseCSVLine(row)[1])
+            .filter(name => name && name.trim() !== "");
 
         const dropdowns = [
             "firstChoice",
@@ -543,7 +568,8 @@ async function loadUniversities() {
         dropdowns.forEach(id => {
             const select = document.getElementById(id);
 
-            select.innerHTML = '<option value="">Select University</option>';
+            select.innerHTML =
+                '<option value="">Select University</option>';
 
             universities.forEach(name => {
                 const option = document.createElement("option");
@@ -555,6 +581,7 @@ async function loadUniversities() {
 
     } catch (error) {
         console.error("University loading error:", error);
+        console.error("Please refresh the page and try again.");
     }
 }
 
