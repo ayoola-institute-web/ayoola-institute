@@ -519,95 +519,70 @@ const jambEntryType = document.getElementById("jambEntryType");
 const directEntryEducation = document.getElementById("directEntryEducation");
 
 async function loadUniversities() {
-    const baseURL = "https://raw.githubusercontent.com/reality-farouqk/nigeria-tertiary-institutions-api/main/data/";
+    const supabaseURL = "https://tieslvidbdglynsyiadj.supabase.co";
+    const publishableKey = "sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
 
-    const files = [
-        {
-            file: "nigerian_universities_faculties.csv",
-            category: "University"
-        },
-        {
-            file: "nigerian_polytechnics_schools.csv",
-            category: "Polytechnic"
-        },
-        {
-            file: "nigerian_colleges_of_education_schools.csv",
-            category: "College of Education"
-        },
-        {
-            file: "nigerian_colleges_of_health_science_and_technology_schools.csv",
-            category: "College of Health Science and Technology"
-        }
+    const functionURL = supabaseURL + "/functions/v1/jamb-data";
+
+    const dropdowns = [
+        "firstChoice",
+        "secondChoice",
+        "thirdChoice",
+        "fourthChoice"
     ];
 
-    function parseCSV(text) {
-        const rows = [];
-        let row = [];
-        let value = "";
-        let insideQuotes = false;
-
-        for (let i = 0; i < text.length; i++) {
-            const char = text[i];
-
-            if (char === '"') {
-                if (insideQuotes && text[i + 1] === '"') {
-                    value += '"';
-                    i++;
-                } else {
-                    insideQuotes = !insideQuotes;
-                }
-            } else if (char === ',' && !insideQuotes) {
-                row.push(value.trim());
-                value = "";
-            } else if (char === '\n' && !insideQuotes) {
-                row.push(value.trim());
-                rows.push(row);
-                row = [];
-                value = "";
-            } else if (char !== '\r') {
-                value += char;
-            }
-        }
-
-        if (value || row.length) {
-            row.push(value.trim());
-            rows.push(row);
-        }
-
-        return rows;
-    }
+    const institutionTypes = [
+        { id: 4, category: "Degree Awarding Institution" },
+        { id: 2, category: "ND Institution" },
+        { id: 1, category: "NCE Institution" }
+    ];
 
     try {
         const allInstitutions = [];
 
-        for (const item of files) {
-            const response = await fetch(baseURL + item.file);
+        for (const type of institutionTypes) {
+            const params = new URLSearchParams({
+                endpoint: "get_all_institutions",
+                type_id: String(type.id)
+            });
+
+            const response = await fetch(
+                functionURL + "?" + params.toString(),
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "apikey": publishableKey,
+                        "Authorization": "Bearer " + publishableKey
+                    },
+                    body: "{}"
+                }
+            );
 
             if (!response.ok) {
-                throw new Error("Unable to load " + item.file);
+                throw new Error("Unable to load JAMB institutions.");
             }
 
-            const csv = await response.text();
-            const rows = parseCSV(csv);
+            const result = await response.json();
 
-            rows.slice(1).forEach(row => {
-                const name = row[1];
+            if (result.status !== "success") {
+                throw new Error("JAMB data loading failed.");
+            }
 
-                if (name) {
-                    allInstitutions.push({
-                        name: name,
-                        category: item.category
-                    });
-                }
+            result.data.institutions.forEach(institution => {
+                allInstitutions.push({
+                    id: institution.id,
+                    name: institution.title,
+                    category: institution.inst_category === 35
+                        ? "Affiliated College"
+                        : type.category
+                });
             });
         }
 
         const uniqueInstitutions = [
             ...new Map(
-                allInstitutions.map(item => [
-                    item.category + "|" + item.name,
-                    item
-                ])
+                allInstitutions.map(item => [item.id, item])
             ).values()
         ];
 
@@ -615,15 +590,14 @@ async function loadUniversities() {
             a.name.localeCompare(b.name)
         );
 
-        const dropdowns = [
-            "firstChoice",
-            "secondChoice",
-            "thirdChoice",
-            "fourthChoice"
-        ];
-
         dropdowns.forEach(id => {
             const select = document.getElementById(id);
+
+            if (!select) return;
+
+            if (select.tomselect) {
+                select.tomselect.destroy();
+            }
 
             select.innerHTML =
                 '<option value="">Select Institution</option>';
@@ -637,36 +611,22 @@ async function loadUniversities() {
 
                 select.appendChild(option);
             });
-        });
-     
-        dropdowns.forEach(id => {
-            new TomSelect("#" + id, {
+
+            new TomSelect(select, {
                 create: false,
                 placeholder: "Search for an institution..."
             });
         });
 
-        console.log("Institutions loaded:", uniqueInstitutions.length);
+        console.log(
+            "Live JAMB institutions loaded:",
+            uniqueInstitutions.length
+        );
+
     } catch (error) {
-        console.error("Institution loading error:", error);
+        console.error("JAMB institution loading error:", error);
     }
 }
-loadUniversities();
-function toggleSection(section, show) {
-    section.classList.toggle("hidden", !show);
-
-    section.querySelectorAll("input, select, textarea").forEach(field => {
-        field.disabled = !show;
-
-        if (field.tomselect) {
-            if (show) {
-                field.tomselect.enable();
-            } else {
-                field.tomselect.disable();
-            }
-        }
-    });
- }
 // Keep JAMB and Direct Entry fields disabled initially
 toggleSection(jambFields, false);
 toggleSection(directEntryEducation, false);
