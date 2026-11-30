@@ -657,8 +657,16 @@ function toggleSection(section, show) {
 
     section.querySelectorAll("input, select, textarea").forEach(field => {
         field.disabled = !show;
+
+        if (field.tomselect) {
+            if (show) {
+                field.tomselect.enable();
+            } else {
+                field.tomselect.disable();
+            }
+        }
     });
-}
+ }
 // Keep JAMB and Direct Entry fields disabled initially
 toggleSection(jambFields, false);
 toggleSection(directEntryEducation, false);
