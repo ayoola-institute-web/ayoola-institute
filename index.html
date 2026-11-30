@@ -160,36 +160,69 @@ APPLY NOW – STUDENT REGISTRATION
 <textarea name="residential_address" required></textarea>
 
 
-<h3>2. Educational Background</h3>
+<h3>2. Educational Background</h3><h4>PRIMARY SCHOOL INFORMATION</h4><label>Primary School Name</label>
+<input type="text" name="primary_school">
 
-<label>Previous School Attended</label>
-<input name="previous_school">
+<label>Year Started</label>
+<input type="number" name="primary_start_year" min="1950" max="2100">
+
+<label>Year Completed</label>
+<input type="number" name="primary_end_year" min="1950" max="2100">
+
+<h4>SECONDARY SCHOOL INFORMATION</h4><label>Secondary School Name</label>
+<input type="text" name="secondary_school">
+
+<label>Year Started</label>
+<input type="number" name="secondary_start_year" min="1950" max="2100">
+
+<label>Year Completed</label>
+<input type="number" name="secondary_end_year" min="1950" max="2100">
 
 <label>Highest Educational Qualification</label>
 <select name="highest_qualification">
+
 <option value="">Select Qualification</option>
 <option>Primary School Certificate</option>
 <option>Junior Secondary School Certificate</option>
 <option>Senior Secondary School Certificate</option>
+<option>WAEC</option>
+<option>NECO</option>
+<option>NABTEB</option>
 <option>OND</option>
 <option>NCE</option>
 <option>HND</option>
 <option>B.Sc / B.A / B.Ed</option>
 <option>Other</option>
-</select>
+</select><div id="directEntryEducation" class="hidden"><h4>DIRECT ENTRY PREVIOUS INSTITUTION INFORMATION</h4><label>Institution Name</label>
+<input type="text" name="previous_institution">
 
-<label>Previous Institution</label>
-<input name="previous_institution">
+<label>Course Studied</label>
+<input type="text" name="previous_course">
 
-<label>Previous Course of Study</label>
-<input name="previous_course">
+<label>Year of Admission</label>
+<input type="number" name="de_start_year" min="1950" max="2100">
 
-<label>Year of Graduation</label>
+<label>Year Completed</label>
 <input type="number" name="graduation_year" min="1950" max="2100">
 
-<label>NYSC Status</label>
+<label>Qualification Obtained</label>
+<select name="de_qualification">
+
+<option value="">Select Qualification</option>
+<option>OND</option>
+<option>NCE</option>
+<option>HND</option>
+<option>B.Sc</option>
+<option>B.A</option>
+<option>B.Ed</option>
+<option>Other</option>
+</select><label>Result / Grade Obtained</label>
+<input type="text" name="de_result" placeholder="e.g. Upper Credit, Lower Credit, Second Class Upper">
+
+</div><label>NYSC Status</label>
 <select name="nysc_status">
-<option value="">Select</option>
+
+<option value="">Select NYSC Status</option>
 <option>Not Applicable</option>
 <option>Not Mobilised</option>
 <option>Mobilised</option>
@@ -252,7 +285,32 @@ APPLY NOW – STUDENT REGISTRATION
 <label>Preferred Study Centre</label>
 <input name="study_centre_name">
 </div>
+<div id="jambFields" class="hidden"><h3>JAMB Registration Details</h3><label>JAMB Registration Number (if already registered)</label>
+<input type="text" name="jamb_registration_number" placeholder="Enter JAMB Registration Number">
 
+<label>JAMB Entry Type *</label>
+<select name="jamb_entry_type" id="jambEntryType">
+
+<option value="">Select Entry Type</option>
+<option value="UTME">UTME</option>
+<option value="Direct Entry (DE)">Direct Entry (DE)</option>
+</select><h4>CHOICE OF INSTITUTIONS</h4><label>First Choice Institution *</label>
+<select name="first_choice_institution" id="firstChoice">
+
+<option value="">Loading Institutions...</option>
+</select><label>Second Choice Institution</label>
+<select name="second_choice_institution" id="secondChoice">
+
+<option value="">Loading Institutions...</option>
+</select><label>Third Choice Institution</label>
+<select name="third_choice_institution" id="thirdChoice">
+
+<option value="">Loading Institutions...</option>
+</select><label>Fourth Choice Institution</label>
+<select name="fourth_choice_institution" id="fourthChoice">
+
+<option value="">Loading Institutions...</option>
+</select></div>
 <label>Institution of Choice (if applicable)</label>
 <input name="institution_of_choice">
 
@@ -451,8 +509,34 @@ stateSelect.addEventListener("change", function() {
 });
 
 loadNigeriaLocations();
-applicationType.addEventListener("change", function(){
+const jambFields = document.getElementById("jambFields");
+const jambEntryType = document.getElementById("jambEntryType");
+const directEntryEducation = document.getElementById("directEntryEducation");
+
+function toggleSection(section, show) {
+    section.classList.toggle("hidden", !show);
+
+    section.querySelectorAll("input, select, textarea").forEach(field => {
+        field.disabled = !show;
+    });
+}
+// Keep JAMB and Direct Entry fields disabled initially
+toggleSection(jambFields, false);
+toggleSection(directEntryEducation, false);
+applicationType.addEventListener("change", function() {
     nounFields.classList.toggle("hidden", this.value !== "NOUN Admission");
+
+    toggleSection(jambFields, this.value === "JAMB Registration");
+
+    toggleSection(directEntryEducation, false);
+    jambEntryType.value = "";
+});
+
+jambEntryType.addEventListener("change", function() {
+    toggleSection(
+        directEntryEducation,
+        this.value === "Direct Entry (DE)"
+    );
 });
 
 function generateReference(){
@@ -483,51 +567,78 @@ form.addEventListener("submit", async function(event){
         const referenceNumber = generateReference();
 
         const extraInformation = {
-            surname: values.surname || "",
-            first_name: values.first_name || "",
-            other_names: values.other_names || "",
-            date_of_birth: values.date_of_birth || "",
-            gender: values.gender || "",
-            marital_status: values.marital_status || "",
-            nationality: values.nationality || "",
-            state: values.state || "",
-            local_government: values.local_government || "",
+    surname: values.surname || "",
+    first_name: values.first_name || "",
+    other_names: values.other_names || "",
+    date_of_birth: values.date_of_birth || "",
+    gender: values.gender || "",
+    marital_status: values.marital_status || "",
+    nationality: values.nationality || "",
+    state: values.state || "",
+    local_government: values.local_government || "",
 
-            previous_school: values.previous_school || "",
-            highest_qualification: values.highest_qualification || "",
-            previous_institution: values.previous_institution || "",
-            previous_course: values.previous_course || "",
-            graduation_year: values.graduation_year || "",
-            nysc_status: values.nysc_status || "",
+    // Primary School
+    primary_school: values.primary_school || "",
+    primary_start_year: values.primary_start_year || "",
+    primary_end_year: values.primary_end_year || "",
 
-            application_type: values.application_type || "",
-            admission_level: values.admission_level || "",
-            faculty: values.faculty || "",
-            department: values.department || "",
-            entry_level: values.entry_level || "",
-            admission_session: values.admission_session || "",
-            study_centre_state: values.study_centre_state || "",
-            study_centre_name: values.study_centre_name || "",
+    // Secondary School
+    secondary_school: values.secondary_school || "",
+    secondary_start_year: values.secondary_start_year || "",
+    secondary_end_year: values.secondary_end_year || "",
 
-            olevel_exam_type: values.olevel_exam_type || "",
-            olevel_exam_year: values.olevel_exam_year || "",
-            olevel_exam_number: values.olevel_exam_number || "",
-            olevel_results: values.olevel_results || "",
+    highest_qualification: values.highest_qualification || "",
 
-            next_of_kin_name: values.next_of_kin_name || "",
-            next_of_kin_relationship: values.next_of_kin_relationship || "",
-            next_of_kin_phone: values.next_of_kin_phone || "",
-            next_of_kin_address: values.next_of_kin_address || "",
+    // Direct Entry
+    previous_institution: values.previous_institution || "",
+    previous_course: values.previous_course || "",
+    de_start_year: values.de_start_year || "",
+    graduation_year: values.graduation_year || "",
+    de_qualification: values.de_qualification || "",
+    de_result: values.de_result || "",
 
-            referee_name: values.referee_name || "",
-            referee_occupation: values.referee_occupation || "",
-            referee_phone: values.referee_phone || "",
-            referee_email: values.referee_email || "",
+    nysc_status: values.nysc_status || "",
 
-            additional_request: values.additional_request || "",
-            payment_method: values.payment_method || "",
-            declaration: values.declaration || ""
-        };
+    // JAMB Details
+    jamb_registration_number: values.jamb_registration_number || "",
+    jamb_entry_type: values.jamb_entry_type || "",
+    first_choice_institution: values.first_choice_institution || "",
+    second_choice_institution: values.second_choice_institution || "",
+    third_choice_institution: values.third_choice_institution || "",
+    fourth_choice_institution: values.fourth_choice_institution || "",
+
+    // NOUN Details
+    application_type: values.application_type || "",
+    admission_level: values.admission_level || "",
+    faculty: values.faculty || "",
+    department: values.department || "",
+    entry_level: values.entry_level || "",
+    admission_session: values.admission_session || "",
+    study_centre_state: values.study_centre_state || "",
+    study_centre_name: values.study_centre_name || "",
+
+    // O'Level
+    olevel_exam_type: values.olevel_exam_type || "",
+    olevel_exam_year: values.olevel_exam_year || "",
+    olevel_exam_number: values.olevel_exam_number || "",
+    olevel_results: values.olevel_results || "",
+
+    // Next of Kin
+    next_of_kin_name: values.next_of_kin_name || "",
+    next_of_kin_relationship: values.next_of_kin_relationship || "",
+    next_of_kin_phone: values.next_of_kin_phone || "",
+    next_of_kin_address: values.next_of_kin_address || "",
+
+    // Referee
+    referee_name: values.referee_name || "",
+    referee_occupation: values.referee_occupation || "",
+    referee_phone: values.referee_phone || "",
+    referee_email: values.referee_email || "",
+
+    additional_request: values.additional_request || "",
+    payment_method: values.payment_method || "",
+    declaration: values.declaration || ""
+};
 
         const application = {
             reference_number: referenceNumber,
