@@ -627,6 +627,23 @@ async function loadUniversities() {
         console.error("JAMB institution loading error:", error);
     }
 }
+ function toggleSection(section, show) {
+    section.classList.toggle("hidden", !show);
+
+    section.querySelectorAll("input, select, textarea").forEach(field => {
+        field.disabled = !show;
+
+        if (field.tomselect) {
+            if (show) {
+                field.tomselect.enable();
+            } else {
+                field.tomselect.disable();
+            }
+        }
+    });
+}
+
+loadUniversities();
 // Keep JAMB and Direct Entry fields disabled initially
 toggleSection(jambFields, false);
 toggleSection(directEntryEducation, false);
