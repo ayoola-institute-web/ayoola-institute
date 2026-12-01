@@ -315,14 +315,27 @@ APPLY NOW – STUDENT REGISTRATION
 <select name="fourth_choice_institution" id="fourthChoice">
 
 <option value="">Loading Institutions...</option>
-</select></div>
-<label>Institution of Choice (if applicable)</label>
-<input name="institution_of_choice">
-
-<label>Intended Programme / Course *</label>
+</select> <label>Intended Programme / Course *</label>
 <select name="intended_programme" id="intendedProgramme">
     <option value="">Select Institution First</option>
 </select>
+<label>Second Choice Programme / Course</label>
+<select name="second_choice_programme" id="secondChoiceProgramme">
+    <option value="">Select Institution First</option>
+</select>
+
+<label>Third Choice Programme / Course</label>
+<select name="third_choice_programme" id="thirdChoiceProgramme">
+    <option value="">Select Institution First</option>
+</select>
+
+<label>Fourth Choice Programme / Course</label>
+<select name="fourth_choice_programme" id="fourthChoiceProgramme">
+    <option value="">Select Institution First</option>
+</select>
+ </div>
+<label>Institution of Choice (if applicable)</label>
+<input name="institution_of_choice">
 
 <h3>4. O'Level Information</h3>
 
@@ -633,77 +646,86 @@ option.textContent =
                 placeholder: "Search for an institution..."
             });
         });
-const firstChoice = document.getElementById("firstChoice");
-const programmeSelect = document.getElementById("intendedProgramme");
+const institutionCoursePairs = [
+    { institution: "firstChoice", course: "intendedProgramme" },
+    { institution: "secondChoice", course: "secondChoiceProgramme" },
+    { institution: "thirdChoice", course: "thirdChoiceProgramme" },
+    { institution: "fourthChoice", course: "fourthChoiceProgramme" }
+];
 
-firstChoice.addEventListener("change", async function () {
-    const selectedOption = this.options[this.selectedIndex];
-    const institutionId = selectedOption.dataset.institutionId;
+institutionCoursePairs.forEach(pair => {
+    const institutionSelect = document.getElementById(pair.institution);
+    const courseSelect = document.getElementById(pair.course);
 
-    programmeSelect.innerHTML =
-        '<option value="">Loading courses...</option>';
+    institutionSelect.addEventListener("change", async function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const institutionId = selectedOption.dataset.institutionId;
 
-    if (!institutionId) {
-        programmeSelect.innerHTML =
-            '<option value="">Select Institution First</option>';
-        return;
-    }
+        courseSelect.innerHTML =
+            '<option value="">Loading courses...</option>';
 
-    try {
-        const params = new URLSearchParams({
-            endpoint: "get_institution_courses",
-            page: "1",
-            institution_id: institutionId
-        });
+        if (!institutionId) {
+            courseSelect.innerHTML =
+                '<option value="">Select Institution First</option>';
+            return;
+        }
 
-        const response = await fetch(
-            functionURL + "?" + params.toString(),
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "apikey": publishableKey,
-                    "Authorization": "Bearer " + publishableKey
-                },
-                body: "{}"
+        try {
+            const params = new URLSearchParams({
+                endpoint: "get_institution_courses",
+                page: "1",
+                institution_id: institutionId
+            });
+
+            const response = await fetch(
+                functionURL + "?" + params.toString(),
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "apikey": publishableKey,
+                        "Authorization": "Bearer " + publishableKey
+                    },
+                    body: "{}"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load courses");
             }
-        );
 
-        if (!response.ok) {
-            throw new Error("Unable to load courses");
+            const result = await response.json();
+
+            if (result.status !== "success") {
+                throw new Error("Course loading failed");
+            }
+
+            const courses = result.data.courses || [];
+
+            courseSelect.innerHTML =
+                '<option value="">Select Programme / Course</option>';
+
+            courses.forEach(course => {
+                const option = document.createElement("option");
+                option.value = course.title;
+                option.textContent = course.title;
+                courseSelect.appendChild(option);
+            });
+
+            if (courses.length === 0) {
+                courseSelect.innerHTML =
+                    '<option value="">No courses found</option>';
+            }
+
+        } catch (error) {
+            console.error("Course loading error:", error);
+
+            courseSelect.innerHTML =
+                '<option value="">Unable to load courses</option>';
         }
-
-        const result = await response.json();
-
-        if (result.status !== "success") {
-            throw new Error("Course loading failed");
-        }
-
-        const courses = result.data.courses || [];
-
-        programmeSelect.innerHTML =
-            '<option value="">Select Programme / Course</option>';
-
-        courses.forEach(course => {
-            const option = document.createElement("option");
-            option.value = course.title;
-            option.textContent = course.title;
-            programmeSelect.appendChild(option);
-        });
-
-        if (courses.length === 0) {
-            programmeSelect.innerHTML =
-                '<option value="">No courses found</option>';
-        }
-
-    } catch (error) {
-        console.error("Course loading error:", error);
-
-        programmeSelect.innerHTML =
-            '<option value="">Unable to load courses</option>';
-    }
-});
-        console.log(
+    });
+});   
+     console.log(
             "Live JAMB institutions loaded:",
             uniqueInstitutions.length
         );
