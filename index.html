@@ -319,9 +319,10 @@ APPLY NOW – STUDENT REGISTRATION
 <label>Institution of Choice (if applicable)</label>
 <input name="institution_of_choice">
 
-<label>Intended Programme / Course (if applicable)</label>
-<input name="intended_programme">
-
+<label>Intended Programme / Course *</label>
+<select name="intended_programme" id="intendedProgramme">
+    <option value="">Select Institution First</option>
+</select>
 
 <h3>4. O'Level Information</h3>
 
@@ -619,10 +620,10 @@ async function loadUniversities() {
             uniqueInstitutions.forEach(item => {
                 const option = document.createElement("option");
 
-                option.value = item.name;
-                option.textContent =
-                    item.name + " (" + item.category + ")";
-
+               option.value = item.name;
+option.dataset.institutionId = item.id;
+option.textContent =
+    item.name + " (" + item.category + ")";
                 select.appendChild(option);
             });
 
