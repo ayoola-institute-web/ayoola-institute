@@ -517,7 +517,21 @@ loadNigeriaLocations();
 const jambFields = document.getElementById("jambFields");
 const jambEntryType = document.getElementById("jambEntryType");
 const directEntryEducation = document.getElementById("directEntryEducation");
+function toggleSection(section, show) {
+    section.classList.toggle("hidden", !show);
 
+    section.querySelectorAll("input, select, textarea").forEach(field => {
+        field.disabled = !show;
+
+        if (field.tomselect) {
+            if (show) {
+                field.tomselect.enable();
+            } else {
+                field.tomselect.disable();
+            }
+        }
+    });
+}
 async function loadUniversities() {
     const supabaseURL = "https://tieslvidbdglynsyiadj.supabase.co";
     const publishableKey = "sb_publishable_z7x8jbCPDSGCWWA_RfnNrw_22oHJ1WB";
