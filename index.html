@@ -538,9 +538,7 @@ async function loadUniversities() {
     ];
 
     try {
-        const allInstitutions = [];
-
-        for (const type of institutionTypes) {
+        const requests = institutionTypes.map(async type => {
             const params = new URLSearchParams({
                 endpoint: "get_all_institutions",
                 type_id: String(type.id)
@@ -560,25 +558,27 @@ async function loadUniversities() {
             );
 
             if (!response.ok) {
-                throw new Error("Unable to load JAMB institutions.");
+                throw new Error("Unable to load institution category " + type.id);
             }
 
             const result = await response.json();
 
             if (result.status !== "success") {
-                throw new Error("JAMB data loading failed.");
+                throw new Error("Institution data loading failed for category " + type.id);
             }
 
-            result.data.institutions.forEach(institution => {
-                allInstitutions.push({
-                    id: institution.id,
-                    name: institution.title,
-                    category: institution.inst_category === 35
-                        ? "Affiliated College"
-                        : type.category
-                });
-            });
-        }
+            return (result.data.institutions || []).map(institution => ({
+                id: institution.id,
+                name: institution.title,
+                category: institution.inst_category === 35
+                    ? "Affiliated College"
+                    : type.category
+            }));
+        });
+
+        const results = await Promise.all(requests);
+
+        const allInstitutions = results.flat();
 
         const uniqueInstitutions = [
             ...new Map(
@@ -625,24 +625,16 @@ async function loadUniversities() {
 
     } catch (error) {
         console.error("JAMB institution loading error:", error);
+
+        dropdowns.forEach(id => {
+            const select = document.getElementById(id);
+            if (select) {
+                select.innerHTML =
+                    '<option value="">Unable to load institutions. Refresh page.</option>';
+            }
+        });
     }
 }
- function toggleSection(section, show) {
-    section.classList.toggle("hidden", !show);
-
-    section.querySelectorAll("input, select, textarea").forEach(field => {
-        field.disabled = !show;
-
-        if (field.tomselect) {
-            if (show) {
-                field.tomselect.enable();
-            } else {
-                field.tomselect.disable();
-            }
-        }
-    });
-}
-
 loadUniversities();
 // Keep JAMB and Direct Entry fields disabled initially
 toggleSection(jambFields, false);
