@@ -864,17 +864,26 @@ form.addEventListener("submit", async function(event){
 };
 
         const application = {
-            reference_number: referenceNumber,
-            full_name: fullName,
-            phone: values.phone,
-            email: values.email,
-            residential_address: values.residential_address,
-            intended_programme: values.intended_programme || values.department || values.application_type,
-            institution_of_choice: values.institution_of_choice || "",
-            service_required: values.application_type,
-            additional_information: JSON.stringify(extraInformation)
-        };
+    reference_number: referenceNumber,
+    full_name: fullName,
+    phone: values.phone,
+    email: values.email,
+    residential_address: values.residential_address,
 
+    intended_programme: values.intended_programme || values.department || values.application_type,
+    institution_of_choice: values.institution_of_choice || "",
+
+    second_choice_institution: values.second_choice_institution || "",
+    third_choice_institution: values.third_choice_institution || "",
+    fourth_choice_institution: values.fourth_choice_institution || "",
+
+    second_choice_programme: values.second_choice_programme || "",
+    third_choice_programme: values.third_choice_programme || "",
+    fourth_choice_programme: values.fourth_choice_programme || "",
+
+    service_required: values.application_type,
+    additional_information: JSON.stringify(extraInformation)
+};
         const { error } = await db
     .from("student_applications")
     .insert([application]);
