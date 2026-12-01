@@ -633,7 +633,76 @@ option.textContent =
                 placeholder: "Search for an institution..."
             });
         });
+const firstChoice = document.getElementById("firstChoice");
+const programmeSelect = document.getElementById("intendedProgramme");
 
+firstChoice.addEventListener("change", async function () {
+    const selectedOption = this.options[this.selectedIndex];
+    const institutionId = selectedOption.dataset.institutionId;
+
+    programmeSelect.innerHTML =
+        '<option value="">Loading courses...</option>';
+
+    if (!institutionId) {
+        programmeSelect.innerHTML =
+            '<option value="">Select Institution First</option>';
+        return;
+    }
+
+    try {
+        const params = new URLSearchParams({
+            endpoint: "get_institution_courses",
+            page: "1",
+            institution_id: institutionId
+        });
+
+        const response = await fetch(
+            functionURL + "?" + params.toString(),
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": publishableKey,
+                    "Authorization": "Bearer " + publishableKey
+                },
+                body: "{}"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load courses");
+        }
+
+        const result = await response.json();
+
+        if (result.status !== "success") {
+            throw new Error("Course loading failed");
+        }
+
+        const courses = result.data.courses || [];
+
+        programmeSelect.innerHTML =
+            '<option value="">Select Programme / Course</option>';
+
+        courses.forEach(course => {
+            const option = document.createElement("option");
+            option.value = course.title;
+            option.textContent = course.title;
+            programmeSelect.appendChild(option);
+        });
+
+        if (courses.length === 0) {
+            programmeSelect.innerHTML =
+                '<option value="">No courses found</option>';
+        }
+
+    } catch (error) {
+        console.error("Course loading error:", error);
+
+        programmeSelect.innerHTML =
+            '<option value="">Unable to load courses</option>';
+    }
+});
         console.log(
             "Live JAMB institutions loaded:",
             uniqueInstitutions.length
