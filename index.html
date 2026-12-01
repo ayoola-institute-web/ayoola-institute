@@ -553,46 +553,47 @@ async function loadUniversities() {
     ];
 
     try {
-        const requests = institutionTypes.map(async type => {
-            const params = new URLSearchParams({
-                endpoint: "get_all_institutions",
-                type_id: String(type.id)
-            });
+       const results = [];
 
-            const response = await fetch(
-                functionURL + "?" + params.toString(),
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "apikey": publishableKey,
-                        "Authorization": "Bearer " + publishableKey
-                    },
-                    body: "{}"
-                }
-            );
+for (const type of institutionTypes) {
+    const params = new URLSearchParams({
+        endpoint: "get_all_institutions",
+        type_id: String(type.id)
+    });
 
-            if (!response.ok) {
-                throw new Error("Unable to load institution category " + type.id);
-            }
+    const response = await fetch(
+        functionURL + "?" + params.toString(),
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": publishableKey,
+                "Authorization": "Bearer " + publishableKey
+            },
+            body: "{}"
+        }
+    );
 
-            const result = await response.json();
+    if (!response.ok) {
+        throw new Error("Unable to load institution category " + type.id);
+    }
 
-            if (result.status !== "success") {
-                throw new Error("Institution data loading failed for category " + type.id);
-            }
+    const result = await response.json();
 
-            return (result.data.institutions || []).map(institution => ({
-                id: institution.id,
-                name: institution.title,
-                category: institution.inst_category === 35
-                    ? "Affiliated College"
-                    : type.category
-            }));
-        });
+    if (result.status !== "success") {
+        throw new Error("Institution data loading failed for category " + type.id);
+    }
 
-        const results = await Promise.all(requests);
-
+    results.push(
+        (result.data.institutions || []).map(institution => ({
+            id: institution.id,
+            name: institution.title,
+            category: institution.inst_category === 35
+                ? "Affiliated College"
+                : type.category
+        }))
+    );
+}
         const allInstitutions = results.flat();
 
         const uniqueInstitutions = [
